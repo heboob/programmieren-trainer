@@ -7,6 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <style>
 :root{
   --ink:#1b1b1b; --muted:#6d6d6d; --rule:#d4d4d4; --bg:#ffffff; --soft:#f5f5f3;
@@ -175,6 +184,34 @@ ol.check li{margin:.35em 0}
 .spick pre.cb{font-size:.76rem}
 @media (max-width:760px){.spick{grid-template-columns:1fr}}
 .q{white-space:pre-wrap}
+/* ---- VS Code Dark+ editor */
+.vsc{border-radius:4px;overflow:hidden;margin:10px 0 0;border:1px solid #2b2b2b;background:#1e1e1e}
+.vsc .tabbar{display:flex;align-items:center;background:#252526;height:32px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px}
+.vsc .tabbar .tab{background:#1e1e1e;color:#fff;height:100%;display:flex;align-items:center;gap:7px;padding:0 14px;border-top:1px solid #0078d4}
+.vsc .tabbar .tab i{display:inline-block;width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#3572a5 50%,#ffd43b 50%)}
+.vsc .tabbar .tbhint{margin-left:auto;color:#8b8b8b;padding-right:12px;font-size:11.5px}
+.vsc .CodeMirror{height:auto;background:#1e1e1e;color:#d4d4d4;font-family:var(--mono);font-size:13.5px;line-height:1.55;font-variant-ligatures:none}
+.vsc .CodeMirror-scroll{min-height:60px}
+.vsc .CodeMirror-gutters{background:#1e1e1e;border-right:0}
+.vsc .CodeMirror-linenumber{color:#6e7681;padding:0 14px 0 8px}
+.vsc .CodeMirror-activeline-background{background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff14}
+.vsc .CodeMirror-activeline .CodeMirror-linenumber{color:#c6c6c6}
+.vsc .CodeMirror-cursor{border-left:2px solid #aeafad}
+.vsc .CodeMirror-selected,.vsc .CodeMirror-focused .CodeMirror-selected{background:#264f78}
+.vsc .CodeMirror-matchingbracket{color:inherit!important;outline:1px solid #888;background:#0064001a}
+.vsc .CodeMirror-lines{padding:10px 0}
+.vsc .cm-keyword{color:#c586c0}.vsc .cm-def{color:#dcdcaa}.vsc .cm-builtin{color:#4ec9b0}.vsc .cm-string{color:#ce9178}
+.vsc .cm-number{color:#b5cea8}.vsc .cm-comment{color:#6a9955;font-style:normal}.vsc .cm-variable{color:#9cdcfe}.vsc .cm-variable-2{color:#569cd6}
+.vsc .cm-property{color:#dcdcaa}.vsc .cm-meta{color:#dcdcaa}.vsc .cm-operator{color:#d4d4d4}.vsc .cm-error{color:#f44747}
+.vsc .errline{background:#5a1d1d80}
+.vsc .errline-gut .CodeMirror-linenumber{color:#f48771}
+.CodeMirror-hints{background:#252526;border:1px solid #454545;box-shadow:0 4px 14px rgba(0,0,0,.5);border-radius:3px;font-family:var(--mono);font-size:13px;padding:2px 0;max-height:16em;z-index:50}
+.CodeMirror-hint{color:#ccc;padding:2px 10px 2px 6px;border-radius:0;display:flex;align-items:center;gap:7px;white-space:pre}
+li.CodeMirror-hint-active{background:#04395e;color:#fff}
+.CodeMirror-hint .k{width:16px;height:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-family:system-ui,sans-serif;border-radius:2px;font-weight:700}
+.CodeMirror-hint .k.kw{color:#c586c0}.CodeMirror-hint .k.fn{color:#b180d7}.CodeMirror-hint .k.var{color:#75beff}.CodeMirror-hint .k.cls{color:#ee9d28}.CodeMirror-hint .k.mod{color:#ccc}
+.CodeMirror-hint .d{margin-left:auto;color:#8b8b8b;font-size:11.5px;font-family:system-ui,sans-serif;padding-left:18px}
+.CodeMirror-hint b{color:#2aaaff;font-weight:600}
 code,pre,textarea,.ed,input.gap,.lexsym,.ans,.timer{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .lexkopf{position:sticky;top:0;background:#fff;z-index:5;padding:12px 0 10px;border-bottom:1px solid var(--rule);margin-bottom:10px}
 .lexsuche{width:100%;font:inherit;font-size:1rem;padding:9px 12px;border:1.5px solid var(--ink);border-radius:3px}
@@ -205,6 +242,95 @@ input.gap.show{border-color:#e0a800}
 .small{font-size:.85rem;color:var(--muted)}
 @media (max-width:760px){.tab{display:block;overflow-x:auto}.titelfolie{padding:20px 4px;min-height:180px}.tf-nr{font-size:2.1rem}.tf-name{font-size:1.4rem}.titelfolie.dunkel{gap:20px;padding:20px}.frage-kreis{width:90px;height:90px;font-size:3.6rem}.slide h2{font-size:1.3rem}.check-head{padding:18px;gap:18px}}
 @media print{.side,.topbar,.edbar,.filter{display:none!important}main{margin:0;padding:0}.kap,.page{display:block!important}}
+
+/* ================= VS Code Dark Modern ================= */
+:root{--ink:#cccccc;--muted:#9d9d9d;--rule:#2b2b2b;--bg:#1f1f1f;--soft:#252526;--code:#181818;--code-ink:#d4d4d4;--ok:#89d185;--bad:#f48771;--dark:#252526;--blue:#0078d4;--link:#4daafc;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Ubuntu","Helvetica Neue",system-ui,sans-serif}
+html{color-scheme:dark}
+body{background:var(--bg);color:#cccccc;font-size:15.5px}
+a{color:var(--link)}
+::selection{background:#264f78}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:#424242aa;border:3px solid transparent;background-clip:content-box}::-webkit-scrollbar-track{background:transparent}
+code{background:#2d2d2d;color:#d7ba7d;border:1px solid #333}
+h2,h3,h4,b,strong{color:#e7e7e7}
+.side{background:#181818;border-right:1px solid #2b2b2b;padding:14px 10px 60px}
+.side .logo{font-size:1.02rem;color:#e7e7e7;font-weight:600;padding:2px 8px}
+.side .logo::before{content:"EXPLORER";display:block;font-size:.68rem;letter-spacing:.08em;color:#9d9d9d;font-weight:400;margin-bottom:8px}
+.side .logo small{color:#8b8b8b}
+.side .exam{background:#1f1f1f;border:1px solid #2b2b2b;border-left:3px solid var(--blue);border-radius:3px}
+.side .exam .bar{background:#3c3c3c}.side .exam .bar i{background:var(--blue)}
+.side nav a{color:#cccccc;font-size:.9rem;border-radius:3px;padding:4px 8px}
+.side nav a:hover{background:#2a2d2e}
+.side nav a.active{background:#37373d;color:#fff;font-weight:500;box-shadow:inset 2px 0 0 var(--blue)}
+.side nav a .nr{color:#858585}
+.side nav a .dot{border-color:#6e7681}.side nav a .dot.done{background:var(--ok);border-color:var(--ok)}
+.side nav .grp{color:#9d9d9d;font-size:.68rem}
+.side .py{color:#8b8b8b}
+.topbar{background:#181818!important;border-bottom:1px solid #2b2b2b!important;color:#ccc}
+.topbar button{background:#313131!important;color:#ccc;border-color:#3c3c3c!important}
+.statusbar{position:fixed;left:0;right:0;bottom:0;height:24px;background:#007acc;color:#fff;font-size:12px;display:flex;align-items:center;gap:18px;padding:0 12px;z-index:30;font-family:var(--font)}
+.statusbar span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.statusbar .r{margin-left:auto}
+main{padding-bottom:110px}
+.titelfolie{border-bottom:1px solid #2b2b2b}
+.tf-nr{color:#ffffff;font-weight:600;font-size:2.5rem;letter-spacing:-.01em}
+.tf-name{color:#cccccc;font-weight:300}
+.tf-prof{color:#8b8b8b}
+.titelfolie.dunkel,.check-head{background:#252526;border:1px solid #2b2b2b;border-left:3px solid var(--blue)}
+.frage-kreis{background:var(--blue);color:#fff;box-shadow:0 0 0 10px #264f78}
+.lz,.box,.task,.kcard,.baum{background:#181818;border-color:#2b2b2b}
+.lz b,.box h3{color:#e7e7e7}
+ul li::before{background:#858585}
+.slide{border-bottom-color:#2b2b2b}
+.slide h2{color:#ffffff;border-bottom-color:#2b2b2b;font-weight:600;font-size:1.45rem}
+.merke{background:#252526;border-left-color:var(--blue)}
+.falle{background:#3a1d1d55;border-color:#f48771}
+.tab th,.tab td{border-color:#2b2b2b}
+.tab th{background:#252526;color:#e7e7e7}
+.note{background:#3b2a1a;color:#ffd7b5;border:1px solid #6b4a2a;font-weight:500}
+.note::before{background:#ce9178;color:#1f1f1f}
+pre.cb{background:#181818;border:1px solid #2b2b2b}
+.ref .r{border-color:#9cdcfe;color:#9cdcfe}.ref .obj{border-color:#ce9178;color:#b5cea8}
+.btn{background:#313131;color:#cccccc;border:1px solid #3c3c3c;border-radius:2px;font-weight:400}
+.btn:hover{background:#3c3c3c}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#026ec1}
+.btn.co{color:#f48771;border-color:#6b2f2a}
+.filter .btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.5}
+.out{background:#181818;border:1px solid #2b2b2b;color:#cccccc}
+.out .err{color:#f48771}
+.res li.ok{background:#1e3a2a;color:#89d185}.res li.no{background:#3a1d1d;color:#f48771}
+.hint{background:#1f3a2a;color:#b5e0b5;border-left:3px solid #89d185}
+.hint::before{display:none}.hint{padding-left:14px}
+.task.solved{border-left:3px solid var(--ok)}
+.chip{border-color:#3c3c3c;color:#9d9d9d}.chip.ok{border-color:#3d5c33;color:#89d185}
+.opts li{border:1px solid #3c3c3c;background:#1f1f1f}
+.opts li:hover{border-color:#6e7681;background:#2a2d2e}
+.opts li.right{border-color:#89d185;background:#1e3a2a}
+.opts li.wrong{border-color:#f48771;background:#3a1d1d}
+.why{background:#252526;color:#cccccc}
+.why b.ok{color:#89d185}.why b.no{color:#f48771}
+.atext,.pred textarea,.filter select,.lexsuche{background:#313131;color:#cccccc;border:1px solid #3c3c3c;border-radius:2px}
+.atext:focus,.pred textarea:focus,.lexsuche:focus,.filter select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+.muster{background:#252526;border-left-color:var(--blue)}
+.filter,.exambar,.lexkopf{background:var(--bg)!important;border-color:#2b2b2b}
+.exambar{border:1px solid #2b2b2b}
+.score{background:var(--blue)}
+.kcard{text-decoration:none;color:#ccc}.kcard:hover{border-color:var(--blue)}
+.kcard .pb{background:#3c3c3c}.kcard .pb i{background:var(--ok)}
+.stats div b{color:#fff}
+.stufe{border-top:2px solid var(--blue)}
+.stufe h3{color:#fff}
+.kscore .pb{background:#3c3c3c}.kscore .pb i{background:var(--ok)}.kscore .small{color:#9d9d9d}
+.check-head h2{color:#fff}
+.lexsym{background:#252526;color:#dcdcaa;border:1px solid #2b2b2b}
+.lexrow{border-bottom-color:#2b2b2b}
+.lexgruppe h3{border-bottom-color:var(--blue);color:#fff}
+.lexchips .chip:hover{border-color:var(--blue);color:#fff}
+.small{color:#9d9d9d}
+.vsc{border-color:#2b2b2b}
+.ed{background:#181818}.ed .gut{background:#181818}
 </style>
 </head>
 <body>
@@ -219,6 +345,7 @@ input.gap.show{border-color:#e0a800}
   <div class="py"><span class="st" id="pySt"></span><span id="pyTxt">Python lädt beim ersten Ausführen</span></div>
 </aside>
 
+<div class="statusbar"><span>⎇ main</span><span id="sbPy">◌ Python lädt beim ersten Ausführen</span><span class="r">Klausur Mo 21.12. · 120 min · 120 Punkte</span><span id="sbProg">Fortschritt 0 %</span><span>Python 3 · UTF-8</span></div>
 <main>
 <!-- ============================== START -->
 <section class="page" id="start">
@@ -1480,7 +1607,7 @@ function hlAll(root=document){ $$('pre.cb', root).forEach(p => { if (!p.dataset.
 
 /* ---------------- Pyodide */
 let pyPromise = null;
-function pyStatus(st, txt){ const s = $('#pySt'); s.className = 'st ' + st; $('#pyTxt').textContent = txt; }
+function pyStatus(st, txt){ const s = $('#pySt'); s.className = 'st ' + st; $('#pyTxt').textContent = txt; const sb = $('#sbPy'); if (sb) sb.textContent = ({loading:'⟳ ', ready:'✓ ', error:'⚠ '}[st] || '') + txt; }
 function loadPy(){
   if (pyPromise) return pyPromise;
   pyStatus('loading', 'Python wird geladen (einmalig, ca. 5–15 s) …');
@@ -1502,8 +1629,113 @@ async function runPy(code, tests, mode){
   try { return JSON.parse(fn(code, tests || '', mode, '[]')); } finally { fn.destroy(); }
 }
 
-/* ---------------- editor */
-function editor(code, {rows, onChange, onRun} = {}){
+/* ---------------- editor (VS Code-Stil mit CodeMirror, Fallback: Textarea) */
+const PY_KW = 'False None True and as assert break class continue def del elif else except finally for from global if import in is lambda not or pass raise return try while with match case'.split(' ');
+const PY_FN = 'print input int float str bool list dict set tuple len range type id isinstance issubclass super open sorted sum min max abs round map filter enumerate zip help dir repr object property classmethod staticmethod'.split(' ');
+const PY_EXC = 'Exception ValueError TypeError ZeroDivisionError KeyError IndexError NameError AttributeError FileNotFoundError PermissionError UnboundLocalError IndentationError SyntaxError RuntimeError'.split(' ');
+const METH = {
+  str: 'upper lower strip lstrip rstrip split join replace find count startswith endswith isdigit isalpha isalnum format title capitalize index'.split(' '),
+  list: 'append extend insert remove pop sort reverse index count copy clear'.split(' '),
+  dict: 'keys values items get update pop clear copy fromkeys setdefault'.split(' '),
+  set: 'add remove discard union intersection difference issubset issuperset'.split(' '),
+  datei: 'read readline readlines write close'.split(' '),
+  test: 'assertEqual assertTrue assertFalse assertRaises assertIn assertIsNone setUp tearDown'.split(' ')
+};
+const MODS = {
+  math: 'sqrt pi floor ceil factorial pow e fabs log'.split(' '),
+  random: 'random randint choice shuffle sample uniform'.split(' '),
+  os: 'getcwd listdir chdir mkdir remove rmdir rename replace path system'.split(' '),
+  'os.path': 'join exists isdir isfile expanduser basename dirname'.split(' '),
+  sys: 'argv path exit'.split(' '),
+  pickle: 'dump load'.split(' '),
+  shutil: 'copy copytree move'.split(' '),
+  logging: 'basicConfig getLogger debug info warning error critical DEBUG INFO WARNING ERROR CRITICAL'.split(' '),
+  unittest: 'TestCase main TestLoader TextTestRunner'.split(' '),
+  abc: 'ABC abstractmethod'.split(' '),
+  datetime: 'datetime timedelta date'.split(' ')
+};
+const EDITORS = new Set();
+function pyHint(cm){
+  const cur = cm.getCursor(), line = cm.getLine(cur.line);
+  let start = cur.ch; while (start > 0 && /\w/.test(line[start-1])) start--;
+  const word = line.slice(start, cur.ch);
+  const doc = cm.getValue();
+  let items = [];
+  if (line[start-1] === '.') {
+    let s2 = start - 1; while (s2 > 0 && /[\w.]/.test(line[s2-1])) s2--;
+    const obj = line.slice(s2, start - 1);
+    if (/^\d+$/.test(obj)) return null;
+    if (MODS[obj]) items = MODS[obj].map(n => [n, 'fn', obj]);
+    else if (obj === 'self' || obj === 'cls') {
+      const attrs = new Set([...doc.matchAll(/(?:self|cls)\.(\w+)/g)].map(m => m[1]));
+      const defs = new Set([...doc.matchAll(/def\s+(\w+)/g)].map(m => m[1]));
+      items = [...[...attrs].map(n => [n, 'var', 'Attribut']), ...[...defs].filter(n => !attrs.has(n)).map(n => [n, 'fn', 'Methode'])];
+    } else {
+      const seen = new Set();
+      for (const [typ, ms] of Object.entries(METH)) ms.forEach(m => { if (!seen.has(m)) { seen.add(m); items.push([m, 'fn', typ]); } });
+      [...doc.matchAll(/\.(\w+)/g)].forEach(m => { if (!seen.has(m[1])) { seen.add(m[1]); items.push([m[1], 'var', '']); } });
+    }
+  } else {
+    if (!word) return null;
+    const tok = cm.getTokenAt(cur);
+    if (tok.type && /string|comment/.test(tok.type)) return null;
+    const eigene = new Map();
+    const re = /\b([A-Za-z_]\w*)\b/g; let m;
+    const clsNames = new Set([...doc.matchAll(/class\s+(\w+)/g)].map(x => x[1]));
+    const fnNames = new Set([...doc.matchAll(/def\s+(\w+)/g)].map(x => x[1]));
+    while ((m = re.exec(doc))) {
+      const w = m[1];
+      if (w.length < 2 || PY_KW.includes(w) || PY_FN.includes(w)) continue;
+      if (doc.slice(Math.max(0, m.index-1), m.index) === '.') continue;
+      eigene.set(w, clsNames.has(w) ? 'cls' : fnNames.has(w) ? 'fn' : 'var');
+    }
+    items = [...[...eigene].map(([w, k]) => [w, k, '']), ...PY_KW.map(w => [w, 'kw', 'Schlüsselwort']), ...PY_FN.map(w => [w, 'fn', 'built-in']), ...PY_EXC.map(w => [w, 'cls', 'Exception']), ...Object.keys(MODS).filter(x => !x.includes('.')).map(w => [w, 'mod', 'Modul'])];
+  }
+  const low = word.toLowerCase();
+  let list = items.filter(([w]) => w.toLowerCase().startsWith(low) && w !== word);
+  const uniq = new Map(); list.forEach(it => { if (!uniq.has(it[0])) uniq.set(it[0], it); });
+  list = [...uniq.values()].sort((a, b) => (a[0].startsWith(word) ? 0 : 1) - (b[0].startsWith(word) ? 0 : 1) || a[0].length - b[0].length || a[0].localeCompare(b[0])).slice(0, 40);
+  if (!list.length) return null;
+  const sym = {kw:'⬚', fn:'ƒ', var:'𝑥', cls:'◆', mod:'{}'};
+  return {from: CodeMirror.Pos(cur.line, start), to: cur, list: list.map(([w, k, d]) => ({text: w, render(el){
+    el.innerHTML = `<span class="k ${k}">${sym[k]}</span><span><b>${esc(w.slice(0, word.length))}</b>${esc(w.slice(word.length))}</span><span class="d">${esc(d)}</span>`;
+  }}))};
+}
+function editor(code, {onChange, onRun, name} = {}){
+  if (!window.CodeMirror) return editorFallback(code, {onChange, onRun});
+  const wrap = h('div', {class:'vsc'}, h('div', {class:'tabbar'}, h('div', {class:'tab'}, h('i'), name || 'main.py'), h('span', {class:'tbhint'}, 'Strg/⌘+Enter ausführen · Strg+/ Kommentar · Strg+Leertaste Vorschläge')));
+  const cm = CodeMirror(wrap, {
+    value: code, mode: {name:'python', version:3, singleLineStringErrors:false}, lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+    smartIndent: true, autoCloseBrackets: "()[]{}''\"\"", matchBrackets: true, styleActiveLine: true, viewportMargin: Infinity,
+    lineWrapping: false, spellcheck: false, autocorrect: false, autocapitalize: false,
+    extraKeys: {
+      'Tab': c => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ', 'end'); },
+      'Shift-Tab': c => c.indentSelection('subtract'),
+      'Ctrl-Enter': () => onRun && onRun(), 'Cmd-Enter': () => onRun && onRun(),
+      'Ctrl-/': 'toggleComment', 'Cmd-/': 'toggleComment',
+      'Ctrl-Space': c => c.showHint({hint: pyHint, completeSingle: false}),
+      'Backspace': c => {
+        const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
+        if (!c.somethingSelected() && before.length && /^ +$/.test(before)) { const n = ((before.length - 1) % 4) + 1; c.replaceRange('', CodeMirror.Pos(cur.line, cur.ch - n), cur); }
+        else return CodeMirror.Pass;
+      }
+    }
+  });
+  cm.on('inputRead', (c, ch) => {
+    if (ch.origin !== '+input') return;
+    const txt = ch.text.join('');
+    if (/^[\w.]$/.test(txt) && !(c.state.completionActive)) c.showHint({hint: pyHint, completeSingle: false, closeCharacters: /[\s()\[\]{};:>,=+\-*\/%'"]/});
+  });
+  let errLine = null;
+  cm.on('change', () => { if (errLine !== null) { cm.removeLineClass(errLine, 'background', 'errline'); cm.removeLineClass(errLine, 'gutter', 'errline-gut'); errLine = null; } onChange && onChange(cm.getValue()); });
+  EDITORS.add(cm);
+  const refresh = () => cm.refresh();
+  requestAnimationFrame(refresh); setTimeout(refresh, 60);
+  return { el: wrap, cm, get: () => cm.getValue(), set: c => { cm.setValue(c); }, sync: refresh,
+    markError: msg => { const m = /Zeile (\d+)/.exec(msg || ''); if (!m) return; const n = +m[1] - 1; if (n < cm.lineCount()) { errLine = n; cm.addLineClass(n, 'background', 'errline'); cm.addLineClass(n, 'gutter', 'errline-gut'); } } };
+}
+function refreshEditors(root){ EDITORS.forEach(cm => { if (root.contains(cm.getWrapperElement())) cm.refresh(); }); }
+function editorFallback(code, {onChange, onRun} = {}){
   const gut = h('div', {class:'gut'});
   const ta = h('textarea', {spellcheck:'false', autocapitalize:'off', autocomplete:'off', autocorrect:'off'});
   ta.value = code;
@@ -1547,7 +1779,7 @@ function runnable(code){
   const out = h('pre', {class:'out'});
   const doRun = async () => {
     out.innerHTML = ''; out.append('läuft …');
-    try { renderOut(out, await runPy(ed.get(), '', 'run')); } catch(e) { out.innerHTML = ''; out.append(h('span', {class:'err'}, e.message)); }
+    try { const r = await runPy(ed.get(), '', 'run'); renderOut(out, r); if (r.error && ed.markError) ed.markError(r.error); } catch(e) { out.innerHTML = ''; out.append(h('span', {class:'err'}, e.message)); }
   };
   const ed = editor(code, {onRun: doRun});
   const orig = code;
@@ -1662,7 +1894,7 @@ function renderCode(t, opt={}){
   let lastScore = 0;
   const run = async () => {
     out.innerHTML = ''; out.append('läuft …');
-    try { renderOut(out, await runPy(ed.get(), '', 'run')); } catch(e){ out.innerHTML=''; out.append(h('span',{class:'err'}, e.message)); }
+    try { const r = await runPy(ed.get(), '', 'run'); renderOut(out, r); if (r.error && ed.markError) ed.markError(r.error); } catch(e){ out.innerHTML=''; out.append(h('span',{class:'err'}, e.message)); }
   };
   const check = async (silent) => {
     res.innerHTML = ''; res.append(h('li', {class:'sum'}, 'Tests laufen …'));
@@ -1673,7 +1905,7 @@ function renderCode(t, opt={}){
       const n = ed.get().replace(/\n+$/,'').split('\n').length;
       if (n !== origLines) r.results.unshift([false, `Zeilenanzahl geändert (${n} statt ${origLines}) – in der Klausur darfst du keine Zeilen hinzufügen oder löschen.`]);
     }
-    if (r.error) res.append(h('li', {class:'no'}, 'Dein Code läuft nicht: ' + r.error));
+    if (r.error) { res.append(h('li', {class:'no'}, 'Dein Code läuft nicht: ' + r.error)); if (ed.markError) ed.markError(r.error); }
     const okN = r.results.filter(x => x[0]).length, all = r.results.length;
     r.results.forEach(([ok, msg]) => res.append(h('li', {class: ok ? 'ok':'no'}, (ok ? '✓ ' : '✗ ') + msg)));
     const full = !r.error && all > 0 && okN === all;
@@ -1882,6 +2114,7 @@ function refreshProgress(){
   $('#totalBar').style.width = pct + '%';
   const now = new Date(), exam = new Date(2026, 11, 21, 8, 0);
   const days = Math.ceil((exam - now) / 864e5);
+  if ($('#sbProg')) $('#sbProg').textContent = `Fortschritt ${pct} %`;
   $('#examInfo').textContent = (days > 0 ? `noch ${days} Tag${days===1?'':'e'} · ` : '') + `Fortschritt ${pct} %`;
   for (let k = 1; k <= 10; k++) { const dot = $('#dot'+k); if (dot) dot.classList.toggle('done', !!P.kap[k]); }
   const st = $('#stats');
@@ -1914,6 +2147,7 @@ function route(){
   if (target === 'probe' && !examCards.length) newExam(false);
   if (target === 'spick') buildLexikon();
   hlAll(sec);
+  setTimeout(() => refreshEditors(sec), 30);
   document.body.classList.remove('menu');
   window.scrollTo(0, 0);
 }
