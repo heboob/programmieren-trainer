@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programmieren · Klausurtrainer (Vetter)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b1b1b; --muted:#6d6d6d; --rule:#d4d4d4; --bg:#ffffff; --soft:#f5f5f3;
+  --coral:#f4807c; --coral-d:#d9534f; --coral-ink:#2a0e0d;
+  --green:#a3d36f; --green-ink:#1f3309; --dark:#414141;
+  --code:#1e1e1e; --code-ink:#d4d4d4; --ok:#2e8b57; --bad:#c8423d;
+  --font:"Jost","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.5;font-weight:400}
+a{color:inherit}
+code{font-family:var(--mono);font-size:.84em;background:#f0f0ee;padding:.05em .35em;border-radius:3px}
+/* ---------- layout */
+.side{position:fixed;inset:0 auto 0 0;width:270px;border-right:1px solid var(--rule);background:#fff;overflow-y:auto;padding:26px 18px 30px;z-index:20}
+.side .logo{font-size:1.35rem;font-weight:600;line-height:1.15;letter-spacing:.01em}
+.side .logo small{display:block;font-weight:300;color:var(--muted);font-size:.85rem;margin-top:4px;letter-spacing:0}
+.side .exam{margin:16px 0 18px;padding:10px 12px;background:var(--dark);color:#fff;border-radius:4px;font-size:.9rem}
+.side .exam b{font-weight:600}
+.side .exam .bar{height:5px;background:#666;border-radius:3px;margin-top:8px;overflow:hidden}
+.side .exam .bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .4s}
+.side nav a{display:flex;align-items:center;gap:9px;text-decoration:none;padding:6px 8px;border-radius:4px;font-size:.95rem;color:#333}
+.side nav a:hover{background:var(--soft)}
+.side nav a.active{background:#ececea;font-weight:600}
+.side nav a .nr{width:22px;font-weight:600;color:var(--muted);font-size:.85rem}
+.side nav a .dot{margin-left:auto;width:9px;height:9px;border-radius:50%;border:1.5px solid #bbb;flex:none}
+.side nav a .dot.done{background:var(--ok);border-color:var(--ok)}
+.side nav .grp{margin:16px 8px 4px;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.side .py{margin-top:20px;font-size:.8rem;color:var(--muted);padding:0 8px}
+.side .py .st{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bbb;margin-right:6px}
+.side .py .st.loading{background:#e0a800;animation:pulse 1s infinite}
+.side .py .st.ready{background:var(--ok)}
+.side .py .st.error{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+main{margin-left:270px;padding:34px 48px 90px;max-width:1180px}
+.topbar{display:none}
+@media (max-width:900px){
+  .side{transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 30px rgba(0,0,0,.2)}
+  body.menu .side{transform:none}
+  main{margin-left:0;padding:70px 16px 80px}
+  .topbar{display:flex;position:fixed;top:0;left:0;right:0;height:54px;background:#fff;border-bottom:1px solid var(--rule);align-items:center;gap:12px;padding:0 14px;z-index:19;font-weight:600}
+  .topbar button{font:inherit;border:1px solid var(--rule);background:#fff;border-radius:4px;padding:5px 11px;cursor:pointer}
+}
+/* ---------- pages */
+.kap,.page{display:none}
+.kap.show,.page.show{display:block}
+.titelfolie{min-height:250px;display:flex;flex-direction:column;justify-content:center;padding:30px 40px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.tf-nr{font-size:2.9rem;font-weight:500;line-height:1.05;letter-spacing:.01em}
+.tf-name{font-size:2rem;font-weight:300;margin-top:2px}
+.tf-prof{color:#9a9a9a;font-weight:300;margin-top:6px}
+.titelfolie.dunkel{background:var(--dark);color:#fff;flex-direction:row;align-items:center;gap:40px;border-radius:2px;position:relative;overflow:hidden;border:0}
+.titelfolie.dunkel .tf-name{font-size:2.1rem;font-weight:500}
+.titelfolie.dunkel .tf-prof{color:#cfcfcf}
+.frage-kreis{width:150px;height:150px;border-radius:50%;background:#fff;color:#111;font-size:6rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 14px #d9d9d9}
+.lz{border:1px solid var(--rule);padding:18px 24px;margin:0 0 34px;background:#fff}
+.lz b{font-size:1.15rem;font-weight:500}
+.pfeil::before{content:"→ ";}
+.pfeil{margin:8px 0 0;font-weight:500}
+ul{padding-left:1.2em}
+ul li{list-style:none;position:relative;margin:.22em 0}
+ul li::before{content:"";position:absolute;left:-1.05em;top:.62em;width:.38em;height:.38em;background:var(--ink)}
+.slide{counter-increment:sl;position:relative;padding:4px 0 34px;margin-bottom:34px;border-bottom:1px solid #ececec}
+.kap{counter-reset:sl}
+.slide::after{content:counter(sl);position:absolute;right:0;bottom:10px;font-size:.72rem;color:#aaa}
+.slide h2{font-size:1.6rem;font-weight:500;line-height:1.2;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--rule);letter-spacing:.005em}
+.slide h3{font-size:1.08rem;font-weight:600;margin:14px 0 6px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media (max-width:760px){.zwei{grid-template-columns:1fr}}
+.box{border:1px solid var(--rule);padding:12px 16px;background:#fff}
+.box h3{margin-top:2px}
+.merke{border-left:5px solid var(--ink);background:var(--soft);padding:10px 14px}
+.falle{border:2px solid var(--coral);background:#fff5f4;padding:10px 14px}
+.tab{border-collapse:collapse;width:100%;margin:10px 0;font-size:.93rem}
+.tab th,.tab td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+.tab th{background:#f2f2f0;font-weight:600}
+/* annotated code */
+.anno{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;margin:12px 0}
+@media (max-width:760px){.anno{grid-template-columns:1fr}}
+.notes{display:flex;flex-direction:column;gap:9px;counter-reset:nt}
+.note{counter-increment:nt;background:var(--coral);color:var(--coral-ink);font-weight:600;font-size:.82rem;line-height:1.3;padding:8px 12px 8px 38px;border-radius:7px;position:relative}
+.note::before{content:counter(nt);position:absolute;left:9px;top:7px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--coral-d);font-size:.75rem;display:flex;align-items:center;justify-content:center}
+pre.cb{background:var(--code);color:var(--code-ink);font-family:var(--mono);font-size:.82rem;line-height:1.55;padding:14px 16px;border-radius:3px;overflow-x:auto;margin:10px 0;white-space:pre}
+.tk-k{color:#c586c0}.tk-s{color:#ce9178}.tk-c{color:#6a9955;font-style:italic}.tk-n{color:#b5cea8}.tk-b{color:#4ec9b0}.tk-d{color:#dcdcaa}.tk-f{color:#dcdcaa}.tk-self{color:#9cdcfe}
+.ref{display:flex;align-items:center;gap:10px;margin:8px 0 12px;font-family:var(--mono)}
+.ref .r{border:1.5px solid var(--ink);padding:2px 10px}
+.ref .obj{border-radius:50%;border:2px solid var(--coral);width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.baum{border:1px solid var(--rule);padding:14px;margin:8px 0 12px;font-size:.92rem}
+.b-root{text-align:center;font-weight:600;margin-bottom:10px}
+.b-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.b-col>div{padding:3px 0}
+.b-h{font-weight:600;border-bottom:1px solid var(--rule);margin-bottom:4px}
+ol.check li{margin:.35em 0}
+/* ---------- editor */
+.ed{display:flex;background:var(--code);border-radius:3px;overflow:hidden;margin:10px 0 0;font-family:var(--mono);font-size:.85rem;line-height:1.55}
+.ed .gut{padding:12px 8px 12px 10px;color:#6e7681;text-align:right;user-select:none;white-space:pre;min-width:38px;background:#1a1a1a;overflow:hidden}
+.ed textarea{flex:1;background:transparent;color:#e6e6e6;border:0;outline:none;resize:vertical;font:inherit;padding:12px 14px;white-space:pre;overflow-x:auto;tab-size:4;caret-color:#fff;min-height:70px}
+.edbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:inherit;font-size:.88rem;border:1.5px solid var(--ink);background:#fff;padding:5px 13px;border-radius:3px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover{background:#333}
+.btn.co{border-color:var(--coral-d);color:var(--coral-d)}
+.btn.sm{font-size:.8rem;padding:3px 9px}
+.out{background:#111;color:#e8e8e8;font-family:var(--mono);font-size:.8rem;padding:10px 14px;border-radius:3px;white-space:pre-wrap;margin:6px 0;max-height:320px;overflow:auto}
+.out .err{color:#ff8a80}
+.out:empty{display:none}
+.res{list-style:none;padding:0;margin:8px 0;font-size:.9rem}
+.res li{padding:5px 10px;border-radius:3px;margin:3px 0}
+.res li::before{display:none}
+.res li.ok{background:#eaf6ef;color:#185c38}
+.res li.no{background:#fdeceb;color:#8e2622}
+.res li.sum{font-weight:600}
+.hint{background:var(--green);color:var(--green-ink);padding:9px 14px;font-weight:500;margin:8px 0;position:relative;padding-left:38px}
+.hint::before{content:"";position:absolute;left:10px;top:50%;transform:translateY(-50%);border:9px solid transparent;border-left:13px solid #d8d8d8}
+/* ---------- tasks */
+.task{border:1px solid var(--rule);padding:18px 22px;margin:0 0 22px;background:#fff;position:relative}
+.task.solved{border-left:5px solid var(--ok)}
+.task h4{margin:0 0 8px;font-size:1.12rem;font-weight:600}
+.task .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:1px 8px;border-radius:20px;color:#555}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.opts{list-style:none;padding:0;margin:10px 0}
+.opts li{border:1.5px solid var(--rule);padding:8px 12px;margin:6px 0;cursor:pointer;border-radius:3px;display:flex;gap:10px}
+.opts li::before{display:none}
+.opts li .n{font-weight:600;min-width:18px}
+.opts li:hover{border-color:#999}
+.opts.done li{cursor:default}
+.opts li.right{border-color:var(--ok);background:#eaf6ef}
+.opts li.wrong{border-color:var(--bad);background:#fdeceb}
+.ans{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.why{margin-top:8px;padding:9px 13px;background:var(--soft);font-size:.93rem}
+.why b.ok{color:var(--ok)} .why b.no{color:var(--bad)}
+.atext{width:100%;min-height:110px;font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--rule);border-radius:3px;resize:vertical}
+.kw label{display:block;margin:3px 0;cursor:pointer}
+.muster{white-space:pre-wrap;background:var(--soft);padding:12px 14px;border-left:4px solid var(--ink);margin:8px 0}
+.filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 22px;position:sticky;top:0;background:#fff;padding:10px 0;z-index:5;border-bottom:1px solid var(--rule)}
+.filter .btn.on{background:var(--ink);color:#fff}
+.filter select{font:inherit;font-size:.88rem;padding:4px 8px;border:1.5px solid var(--ink);border-radius:3px;background:#fff}
+.check-head{display:flex;align-items:center;gap:30px;background:var(--dark);color:#fff;padding:26px 34px;margin:40px 0 26px}
+.check-head .frage-kreis{width:90px;height:90px;font-size:3.6rem;box-shadow:0 0 0 9px #d9d9d9}
+.check-head h2{margin:0;font-weight:500;font-size:1.6rem;line-height:1.2;border:0;padding:0}
+.kapnav{display:flex;justify-content:space-between;gap:12px;margin-top:30px;flex-wrap:wrap}
+.donebtn{margin:10px 0 0}
+/* start */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.kcard{border:1px solid var(--rule);padding:14px 16px;text-decoration:none;display:block;background:#fff;transition:border-color .15s}
+.kcard:hover{border-color:var(--ink)}
+.kcard .t{font-weight:600}
+.kcard .s{font-size:.8rem;color:var(--muted)}
+.kcard .pb{height:4px;background:#eee;margin-top:10px}
+.kcard .pb i{display:block;height:100%;background:var(--ok)}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.plan{grid-template-columns:1fr}}
+.plan .box h3{margin:0 0 6px}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin:10px 0 0}
+.stats div b{display:block;font-size:1.8rem;font-weight:500}
+.stats div{font-size:.85rem;color:var(--muted)}
+/* exam */
+.exambar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--rule);padding:12px 16px;margin-bottom:20px;position:sticky;top:0;background:#fff;z-index:6}
+.exambar .timer{font-family:var(--mono);font-size:1.2rem;font-weight:600;margin-left:auto}
+.score{font-size:1.4rem;font-weight:500;padding:14px 18px;background:var(--dark);color:#fff;margin-bottom:20px}
+.spick{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.spick .breit{grid-column:1/-1}
+.spick h3{margin:10px 0 0;font-weight:600}
+.spick pre.cb{font-size:.76rem}
+@media (max-width:760px){.spick{grid-template-columns:1fr}}
+.pred textarea{width:100%;font-family:var(--mono);font-size:.82rem;min-height:56px;padding:8px;border:1px solid var(--rule);border-radius:3px}
+.small{font-size:.85rem;color:var(--muted)}
+@media (max-width:760px){.tab{display:block;overflow-x:auto}.titelfolie{padding:20px 4px;min-height:180px}.tf-nr{font-size:2.1rem}.tf-name{font-size:1.4rem}.titelfolie.dunkel{gap:20px;padding:20px}.frage-kreis{width:90px;height:90px;font-size:3.6rem}.slide h2{font-size:1.3rem}.check-head{padding:18px;gap:18px}}
+@media print{.side,.topbar,.edbar,.filter{display:none!important}main{margin:0;padding:0}.kap,.page{display:block!important}}
+</style>
+</head>
+<body>
+<div class="topbar"><button onclick="document.body.classList.toggle('menu')">☰ Menü</button><span>Programmieren · Klausurtrainer</span></div>
+<aside class="side">
+  <div class="logo">Einführung in die Programmierung<small>Klausurtrainer · nach Prof. Dr. Arthur Vetter</small></div>
+  <div class="exam"><b>Klausur: Montag, 21.12.</b><div id="examInfo" class="small" style="color:#ddd"></div><div class="bar"><i id="totalBar"></i></div></div>
+  <nav id="nav">
+    <a href="#start" data-p="start"><span class="nr">◦</span>Start &amp; Lernplan</a>
+    <div class="grp">Vorlesungen</div>
+  </nav>
+  <div class="py"><span class="st" id="pySt"></span><span id="pyTxt">Python lädt beim ersten Ausführen</span></div>
+</aside>
+
+<main>
+<!-- ============================== START -->
+<section class="page" id="start">
+  <div class="titelfolie"><div class="tf-nr">Programmieren</div><div class="tf-name">Klausurtrainer zu allen 10 Vorlesungen</div><div class="tf-prof">Inhalte aus den Skripten von Prof. Dr. Arthur Vetter · Python läuft direkt im Browser</div></div>
+  <div class="slide"><h2>So funktioniert die Seite</h2>
+  <ul><li><b>Kapitel 1–10</b> erklären jede Vorlesung im Folienstil. Code mit „Ausführen“ kannst du direkt ändern und laufen lassen (Strg/⌘ + Enter).</li>
+  <li>Am Ende jedes Kapitels steht ein <b>Verstehen-Check</b>: Multiple Choice, „Was gibt das Programm aus?“ und Aufgaben zum Kapitel.</li>
+  <li>Im <b>Training</b> findest du alle Aufgaben im Klausurformat: MC, <code>def programmieraufgabe()</code> mit automatischen Tests, Fehlersuche (ohne Zeilen hinzuzufügen/zu löschen), Theorie mit Musterlösung.</li>
+  <li>Die <b>Probeklausur</b> stellt jedes Mal eine neue Klausur zusammen und bewertet sie.</li>
+  <li>Dein Fortschritt wird in diesem Browser gespeichert.</li></ul>
+  <div class="stats" id="stats"></div></div>
+  <div class="slide"><h2>Lernplan bis Montag</h2>
+  <div class="plan">
+   <div class="box"><h3>Samstag</h3><ul><li>Kapitel 1–6 durcharbeiten</li><li>Jeden Verstehen-Check machen</li><li>Training: MC + „Was gibt das aus?“ zu Kap. 2–6</li></ul></div>
+   <div class="box"><h3>Sonntag</h3><ul><li>Kapitel 7–10, Schwerpunkt <b>OOP</b> (Kap. 9)</li><li>Alle Fehlersuch-Aufgaben</li><li>2 Probeklausuren mit Timer</li></ul></div>
+   <div class="box"><h3>Montag vor der Klausur</h3><ul><li>Spickzettel lesen</li><li>Fehler-Checkliste im Klausurformat</li><li>Falsche MC-Fragen wiederholen</li></ul></div>
+  </div></div>
+  <div class="slide"><h2>Alle Kapitel</h2><div class="grid" id="kgrid"></div></div>
+</section>
+
+<!-- ============================== KAPITEL 1 -->
+<section class="kap" id="k1" data-k="1">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (1/10)</div><div class="tf-name">Einführung</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Verstehen, was Programmieren ist und wodurch sich ein Programm auszeichnet</li><li>Verstehen, was ein Programm von einem Algorithmus unterscheidet</li><li>Python einordnen: interpretiert, formale Sprache</li></ul><p class="pfeil">Fähigkeit, ein Python-Programm zu erstellen und auszuführen</p></div>
+
+<div class="slide"><h2>Ein Programm ist eine Folge von Anweisungen, die bestimmen, wie ein Problem gelöst wird</h2>
+<p>Jede Programmiersprache kennt dieselben fünf Grundbausteine. Jede Aufgabe zerlegt man so lange in Teilaufgaben, bis jede Teilaufgabe mit einem dieser Bausteine lösbar ist:</p>
+<table class="tab"><tr><th>Baustein</th><th>Was passiert</th><th>In Python</th></tr>
+<tr><td>Eingabe</td><td>Daten von Tastatur, Datei, Gerät holen</td><td><code>input()</code>, <code>open()</code></td></tr>
+<tr><td>Ausgabe</td><td>Daten anzeigen oder speichern</td><td><code>print()</code>, <code>f.write()</code></td></tr>
+<tr><td>Mathematische Anweisungen</td><td>Rechnen</td><td><code>+ - * / // % **</code></td></tr>
+<tr><td>Bedingte Ausführung</td><td>Je nach Bedingung anderen Code ausführen</td><td><code>if</code>, <code>match</code></td></tr>
+<tr><td>Wiederholung</td><td>Aktionen mehrfach ausführen</td><td><code>for</code>, <code>while</code></td></tr></table></div>
+
+<div class="slide"><h2>Ein Algorithmus ist die abstrakte Vorschrift – ein Programm die konkrete Umsetzung</h2>
+<div class="zwei"><div><h3>Algorithmus</h3><ul><li>abstrakte Vorschrift zur Lösung eines Problems</li><li><b>endlich</b> beschrieben</li><li><b>eindeutig</b>: Operationen mit eindeutiger Wirkung in eindeutiger Reihenfolge</li><li><b>terminierend</b>: endet nach endlich vielen Schritten</li><li>braucht: Objekte (Werte), Anfangs- und Endzustand, Anweisungen</li></ul></div>
+<div><h3>Programm</h3><ul><li>konkrete Umsetzung eines oder mehrerer Algorithmen</li><li>in einer <b>Programmiersprache</b> geschrieben</li></ul><p>Ein Algorithmus kann als Text/Pseudo-Code, Struktogramm oder Flussdiagramm beschrieben werden. Beispiel: der euklidische Algorithmus (größter gemeinsamer Teiler):</p></div></div>
+<div class="zwei"><pre class="cb">solange b ≠ 0
+    falls a &gt; b
+        a := a - b
+    andernfalls
+        b := b - a
+gib a zurück</pre>
+<textarea class="run" rows="9">def ggt(a, b):
+    while b != 0:
+        if a > b:
+            a = a - b
+        else:
+            b = b - a
+    return a
+
+print(ggt(48, 18))</textarea></div>
+<p class="merke"><b>Achtung:</b> Die Version aus der Folie bricht bei a = 0 nicht ab, weil b dann nie kleiner wird. Ein Algorithmus muss terminieren – genau darauf zielen solche Fragen.</p></div>
+
+<div class="slide"><h2>Programmiersprachen sind formale Sprachen mit strenger Syntax</h2>
+<ul><li><b>Natürliche Sprachen</b> (Deutsch, Englisch) sind mehrdeutig und erlauben Interpretationsspielraum.</li>
+<li><b>Formale Sprachen</b> wurden für bestimmte Zwecke entworfen (Mathe-Notation, Chemie, Prozessmodellierung, Programmiersprachen).</li>
+<li>Die <b>Syntax</b> legt fest, welche Tokens erlaubt sind (<code>a</code>, <code>1</code>, <code>+</code>) und wie sie zusammengesetzt werden dürfen. <code>1+1 = 2</code> ist erlaubt, <code>1 += 2</code> in der Mathematik nicht.</li>
+<li>Der Computer muss den Code <b>parsen</b>, um ihn zu verstehen. Bei natürlicher Sprache machen wir das unbewusst.</li></ul></div>
+
+<div class="slide"><h2>Python ist eine interpretierte, einsteigerfreundliche Sprache</h2>
+<ul><li>Anfang der 1990er von <b>Guido van Rossum</b> entwickelt; Ziel: gut lesbar</li><li>Open Source, mehrere Paradigmen (u. a. Objektorientierung)</li><li>De-facto-Standard in Data Science, AI und Data Engineering</li></ul>
+<div class="zwei"><div class="box"><h3>Compiler (Java, C, C++)</h3><p>Übersetzt den gesamten Code <b>vor</b> der Ausführung in Maschinen- bzw. Bytecode. Statische Typisierung: Typfehler fallen schon beim Compilieren auf.</p></div>
+<div class="box"><h3>Interpreter (Python)</h3><p>Liest den Code <b>zur Laufzeit</b> und führt ihn Anweisung für Anweisung aus. Typfehler fallen deshalb erst zur Laufzeit auf.</p></div></div></div>
+
+<div class="slide"><h2>Zum Programmieren gibt es verschiedene Werkzeuge</h2>
+<ul><li><b>Texteditor + Terminal:</b> <code>python3 pfad/skript.py</code> (Mac/Linux), <code>python</code> oder <code>py</code> (Windows)</li>
+<li><b>Interaktiver Interpreter:</b> <code>python3</code> starten → Prompt <code>&gt;&gt;&gt;</code>. Beenden mit <code>exit()</code> oder Strg+D (Mac/Linux) bzw. Strg+Z + Enter (Windows)</li>
+<li><b>IDLE:</b> mitgelieferte Mini-IDE, gut zum Lernen</li>
+<li><b>IDE</b> (VS Code, PyCharm, Eclipse): Ausführen, Debugger, Linter. Vetter nutzt VS Code.</li>
+<li>Version prüfen: <code>python --version</code></li></ul>
+<textarea class="run" rows="2">print("Hello World")</textarea></div>
+</section>
+
+<!-- ============================== KAPITEL 2 -->
+<section class="kap" id="k2" data-k="2">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (2/10)</div><div class="tf-name">Grundlagen</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Die ersten Datentypen kennenlernen</li><li>Sich mit der Syntax von Python vertraut machen</li><li>print() und Variablen verstehen</li></ul><p class="pfeil">Fähigkeit, einfache Problemstellungen mit Python zu lösen</p></div>
+
+<div class="slide"><h2>Kommentare erklären das „Warum“, Literale sind feste Werte</h2>
+<ul><li>Kommentare beginnen mit <code>#</code>. Sie beschreiben Annahmen, wichtige Entscheidungen und Details – also das <b>Warum</b>, nicht das Offensichtliche.</li>
+<li><b>Literale</b> stellen Werte eines Datentyps direkt dar: <code>5</code>, <code>1.23</code>, <code>"Das ist ein Text"</code>. Literale sind unveränderlich.</li></ul></div>
+
+<div class="slide"><h2>Python unterscheidet skalare und komplexe Datentypen</h2>
+<div class="baum"><div class="b-root">Datentypen</div>
+<div class="b-row"><div class="b-col"><div class="b-h">skalar</div><div>Numerisch: <code>int</code>, <code>float</code>, <code>complex</code></div><div><code>bool</code></div><div><code>None</code></div></div>
+<div class="b-col"><div class="b-h">komplex</div><div><code>dict</code></div><div>Mengen: <code>set</code>, <code>frozenset</code></div><div>Sequenzen: <code>str</code>, <code>list</code>, <code>tuple</code>, <code>range</code>, <code>bytes</code>, …</div></div></div></div>
+<table class="tab"><tr><th>Typ</th><th>Beispiel</th><th>Merke</th></tr>
+<tr><td><code>int</code></td><td><code>-2, 0, 42</code></td><td>ganze Zahlen</td></tr>
+<tr><td><code>float</code></td><td><code>2.345</code></td><td>Punkt statt Komma!</td></tr>
+<tr><td><code>complex</code></td><td><code>3+5j</code></td><td>in BWL-Anwendungen selten</td></tr>
+<tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>großgeschrieben; kombinierbar mit <code>and or not</code></td></tr>
+<tr><td><code>None</code></td><td><code>None</code></td><td>Abwesenheit eines Werts – <b>nicht</b> 0</td></tr>
+<tr><td><code>str</code></td><td><code>'Arthur'</code>, <code>"Arthur"</code>, <code>'''mehrzeilig'''</code></td><td>Kette von Zeichen, <b>immutable</b></td></tr></table></div>
+
+<div class="slide"><h2>Variablen sind reine Referenzen auf Objekte im Speicher</h2>
+<div class="anno"><pre class="cb">n = 17
+m = n
+i = 17
+print(id(n), id(m), id(i))</pre>
+<div class="notes"><div class="note">n = 17 erzeugt ein Objekt 17 (int) im Speicher und eine Referenz n, die darauf zeigt</div><div class="note">m = n kopiert nichts – m zeigt auf DASSELBE Objekt wie n</div><div class="note">i = 17 zeigt (bei kleinen Zahlen) ebenfalls auf das Objekt 17</div></div></div>
+<div class="ref"><span class="r">n</span><span class="r">m</span><span class="r">i</span><span class="pf">→</span><span class="obj">17</span></div>
+<p>Weist man danach <code>n = 18</code> zu, zeigt n auf ein <b>neues</b> Objekt. m und i bleiben bei 17. Zahlen und Strings sind unveränderlich – man kann sie nicht „von innen“ ändern, nur neu zuweisen.</p>
+<textarea class="run" rows="7">a = 10
+b = a
+print(id(a), id(b))   # gleich
+a = 15
+print(id(a), id(b))   # a zeigt jetzt woanders hin
+print(a, b)</textarea></div>
+
+<div class="slide"><h2>Für Variablennamen gelten feste Regeln und Konventionen</h2>
+<div class="zwei"><div><h3>Regeln (sonst SyntaxError)</h3><ul><li>erstes Zeichen: Buchstabe oder <code>_</code></li><li>danach Buchstaben, Ziffern, <code>_</code> – keine Sonderzeichen, keine Leerzeichen</li><li>Groß-/Kleinschreibung zählt: <code>myname ≠ myName</code></li><li>keine Schlüsselwörter (<code>if</code>, <code>class</code>, …)</li><li>✔ <code>i</code>, <code>name_2_3</code> &nbsp; ✘ <code>2things</code>, <code>my--name</code>, <code>this is spaced</code></li></ul></div>
+<div><h3>Konventionen (PEP 8)</h3><table class="tab"><tr><td>snake_case</td><td><code>vermoegen_in_euro</code></td><td>Variablen, Funktionen</td></tr><tr><td>PascalCase</td><td><code>VermoegenInEuro</code></td><td>Klassen</td></tr><tr><td>UPPER_CASE</td><td><code>MWST_SATZ</code></td><td>Konstanten</td></tr></table><p>Sprechende Namen: <code>vermoegen_in_euro</code> statt <code>v1</code>.</p></div></div></div>
+
+<div class="slide"><h2>Python nutzt eine dynamische Typisierung</h2>
+<ul><li>Da Variablen nur Referenzen sind, wird der Typ <b>zur Laufzeit</b> ermittelt und kann sich ändern.</li><li>Folge: Typunverträglichkeiten (z. B. <code>"3" + 4</code>) fallen erst zur Laufzeit auf.</li><li><b>Casting</b> wandelt um: <code>int("3")</code>, <code>float("2.5")</code>, <code>str(42)</code></li><li>Java, C, C++ sind statisch typisiert: Der Typ wird bei der Deklaration festgelegt und vom Compiler geprüft.</li></ul>
+<textarea class="run" rows="5">x = "3"
+print(type(x))
+x = int(x)       # casten
+print(type(x), x + 4)</textarea></div>
+
+<div class="slide"><h2>Ausdrücke berechnen Werte, Anweisungen führen Aktionen aus</h2>
+<ul><li><b>Ausdruck:</b> Kombination aus Literalen, Variablen und Operatoren, z. B. <code>a + 15</code> (Operanden: <code>a</code>, <code>15</code>; Operator: <code>+</code>)</li><li><b>Anweisung:</b> führt eine Aktion aus: <code>a = 3</code>, <code>b = a + 15</code>, <code>print(b)</code></li><li>Pro Zeile steht eine Anweisung.</li></ul>
+<table class="tab"><tr><th>Rechnen</th><th>Vergleich</th><th>Logik</th><th>Kurzform</th></tr>
+<tr><td><code>+ - * /</code><br><code>//</code> Ganzzahldivision<br><code>%</code> Rest (Modulo)<br><code>**</code> Potenz</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td><td><code>and</code>, <code>or</code>, <code>not</code></td><td><code>a *= 3</code> ≙ <code>a = a * 3</code><br><code>+= -= /= //= %=</code></td></tr></table>
+<ul><li>Bei Strings: <code>+</code> verkettet, <code>*</code> wiederholt (<code>'ab' * 3</code> → <code>'ababab'</code>)</li><li>Rangfolge wie in der Schule: <code>**</code> vor Vorzeichen vor <code>* / // %</code> vor <code>+ -</code> vor Vergleichen vor <code>not</code> vor <code>and</code> vor <code>or</code></li><li>Auswertung von links nach rechts, <b>außer</b> <code>**</code>: <code>2 ** 3 ** 2</code> = <code>2 ** 9</code> = 512</li></ul>
+<p class="falle"><b>Falle:</b> <code>-2 ** 2</code> ergibt <code>-4</code>, weil <code>**</code> stärker bindet als das Minus. <code>/</code> liefert immer einen float: <code>6 / 3</code> → <code>2.0</code>.</p></div>
+
+<div class="slide"><h2>Strings lassen sich mit format() oder f-Strings formatieren</h2>
+<div class="anno"><pre class="cb">alter = 21
+name = 'Iheb'
+print('{0} ist {1} Jahre alt'.format(name, alter))
+print('{} ist {} Jahre alt'.format(name, alter))
+print('{n} ist {a} Jahre'.format(n=name, a=alter))
+print(f'{name} ist {alter} Jahre alt')
+print(f'{3.14159:.2f}')</pre>
+<div class="notes"><div class="note">1. mit Index – Reihenfolge per Zahl</div><div class="note">2. ohne Index – der Reihe nach</div><div class="note">3. mit Namen</div><div class="note">4. f-String: Variablen direkt in {} – Kurzschreibweise</div><div class="note">.2f = 2 Nachkommastellen</div></div></div>
+<h3>print() im Detail</h3>
+<ul><li>Nach jedem print kommt standardmäßig ein Zeilenumbruch. <code>end=</code> ersetzt ihn: <code>print('a', end=' ')</code></li><li><code>sep=</code> legt das Trennzeichen zwischen mehreren Objekten fest (Standard: Leerzeichen): <code>print('a', 'b', sep=',')</code> → <code>a,b</code></li></ul>
+<textarea class="run" rows="4">print('a', end='')
+print('b')
+print('x', 'y', 'z', sep=' | ')</textarea></div>
+
+<div class="slide"><h2>Einrückungen sind ein Syntax-Element in Python</h2>
+<ul><li>Über Einrückungen legt Python fest, welche Anweisungen zu einem <b>Block</b> gehören (nach <code>if</code>, <code>for</code>, <code>def</code>, <code>class</code> …).</li><li>Empfehlung: <b>4 Leerzeichen</b>. Eine falsche Einrückung führt zum <code>IndentationError</code>.</li></ul>
+<table class="tab"><tr><th>Syntax-Fehler</th><th>Laufzeit-Fehler</th><th>Semantische Fehler</th></tr><tr><td>Werden direkt beim Start erkannt, das Programm läuft gar nicht erst. Am Anfang die häufigste Fehlerart.</td><td>Treten erst während der Ausführung auf (z. B. Division durch 0, Netzwerkabbruch). Lassen sich mit Exceptions abfangen.</td><td>Keine Fehlermeldung – das Programm tut nur nicht, was es soll (z. B. - statt +). Erkennbar nur, wenn man das Ziel kennt.</td></tr></table></div>
+</section>
+
+<!-- ============================== KAPITEL 3 -->
+<section class="kap" id="k3" data-k="3">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (3/10)</div><div class="tf-name">Kontrollfluss</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Verstehen, wie Bedingungen und Abzweigungen implementiert werden</li><li>Verstehen, wie Schleifen umgesetzt werden</li></ul><p class="pfeil">Fähigkeit, Schleifen und Abzweigungen zu implementieren</p></div>
+
+<div class="slide"><h2>Mit if-Anweisungen können wir Bedingungen prüfen</h2>
+<div class="anno"><pre class="cb">if x &gt; 0:
+    print('x ist positiv')
+elif x == 0:
+    print('x ist null')
+else:
+    print('x ist negativ')</pre>
+<div class="notes"><div class="note">Nach if folgt eine Bedingung, deren Auswertung True oder False ergibt. Sie endet mit einem Doppelpunkt – jetzt kommt ein Block.</div><div class="note">Der Block ist eingerückt und braucht mindestens eine Anweisung (notfalls pass)</div><div class="note">elif = else if, beliebig viele möglich. else hat KEINE Bedingung. elif und else sind optional.</div></div></div>
+<ul><li>Ausgewertet wird <b>von oben nach unten</b>. Sobald eine Bedingung True ist, läuft dieser Block und alle weiteren elif/else werden übersprungen – auch wenn sie ebenfalls True wären.</li><li>Verschachtelte ifs sind erlaubt, aber schwer lesbar. Oft lassen sie sich mit <code>and</code>/<code>or</code>/<code>not</code> vereinfachen.</li></ul>
+<textarea class="run" rows="9">x = int(input('Zahl: '))
+if 0 < x and x < 10:          # oder kürzer: 0 < x < 10
+    print('einstellig positiv')
+elif x % 2 == 0:
+    print('gerade')
+else:
+    pass                      # Platzhalter, wenn (noch) nichts passieren soll
+print('fertig')</textarea></div>
+
+<div class="slide"><h2>Seit Python 3.10 gibt es match-case als Alternative</h2>
+<div class="anno"><pre class="cb">match tag:
+    case 6 | 7:
+        print('Wochenende')
+    case x if x &lt; 1 or x &gt; 7:
+        print('ungültig')
+    case _:
+        print('Werktag')</pre>
+<div class="notes"><div class="note">Die match-Expression wird einmal ausgewertet und dann mit den cases verglichen – von oben nach unten</div><div class="note">| kombiniert mehrere Werte (≙ OR)</div><div class="note">case … if … : zusätzliche Bedingung (Guard, ≙ AND)</div><div class="note">case _ fängt alles Übrige ab (wie else) und muss am Ende stehen. Steht er vorne → SyntaxError („wildcard makes remaining patterns unreachable“)</div></div></div>
+<p>Passt kein case und gibt es kein <code>case _</code>, macht Python einfach nach dem match-Block weiter.</p>
+<textarea class="run" rows="10">punkte = 84
+match punkte:
+    case p if p >= 90:
+        print('Sehr gut')
+    case p if p >= 80:
+        print('Gut')
+    case p if p >= 60:
+        print('Bestanden')
+    case _:
+        print('Nicht bestanden')</textarea></div>
+
+<div class="slide"><h2>Die while-Schleife läuft, solange eine Bedingung True ist</h2>
+<div class="anno"><pre class="cb">zahl = 0
+while zahl &lt;= 10:
+    zahl = int(input('Zahl &gt; 10: '))
+else:
+    print('Gültig:', zahl)</pre>
+<div class="notes"><div class="note">Die Bedingung wird VOR jedem Durchlauf geprüft</div><div class="note">Im Block muss sich etwas ändern, sonst entsteht eine Endlosschleife</div><div class="note">else ist optional und läuft, sobald die Bedingung False wird (nicht nach break!)</div></div></div>
+<p>Typisches Muster für „so lange fragen, bis …“: <code>while True:</code> und darin mit <code>break</code> aussteigen.</p></div>
+
+<div class="slide"><h2>Die for-Schleife iteriert durch eine Sequenz von Objekten</h2>
+<div class="anno"><pre class="cb">for i in range(1, 5):
+    print(i)
+else:
+    print('Schleife beendet')</pre>
+<div class="notes"><div class="note">Nach in steht eine Sequenz (Liste, String, range, …)</div><div class="note">range(1, 5) ≙ 1, 2, 3, 4 – das Ende ist exklusiv!</div><div class="note">else läuft, wenn die Sequenz komplett durchlaufen wurde</div></div></div>
+<table class="tab"><tr><th>Aufruf</th><th>Werte</th></tr><tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td></tr><tr><td><code>range(2, 6)</code></td><td>2, 3, 4, 5</td></tr><tr><td><code>range(0, 10, 3)</code></td><td>0, 3, 6, 9</td></tr><tr><td><code>range(5, 0, -1)</code></td><td>5, 4, 3, 2, 1</td></tr></table>
+<ul><li>Zählvariablen heißen meist <code>i</code>, verschachtelt <code>i, j, k</code>. Wird die Variable nicht gebraucht: <code>_</code></li></ul>
+<textarea class="run" rows="7"># Schachbrett 8x8
+for i in range(8):
+    for j in range(8):
+        if (i + j) % 2 == 0:
+            print('W', end=' ')
+        else:
+            print('S', end=' ')
+    print()</textarea></div>
+
+<div class="slide"><h2>Mit break und continue lassen sich Schleifen steuern</h2>
+<div class="zwei"><div class="box"><h3>break</h3><p>Beendet die Schleife <b>sofort</b>. Es geht mit dem Code nach der Schleife weiter. Ein <code>else</code> der Schleife wird dabei <b>übersprungen</b>.</p></div><div class="box"><h3>continue</h3><p>Springt sofort zur <b>nächsten Iteration</b>. Der restliche Code im Block wird für diesen Durchlauf ignoriert.</p></div></div>
+<textarea class="run" rows="11">while True:
+    s = input('Text (quit = Ende): ')
+    if s == 'quit':
+        break
+    if len(s) < 3:
+        print('zu kurz')
+        continue
+    print('Länge:', len(s))
+else:
+    print('wird nie ausgegeben – wegen break')
+print('Fertig')</textarea></div>
+</section>
+
+<!-- ============================== KAPITEL 4 -->
+<section class="kap" id="k4" data-k="4">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (4/10)</div><div class="tf-name">Funktionen</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Verstehen, wofür Funktionen eingesetzt werden und wie sie erzeugt und aufgerufen werden</li></ul><p class="pfeil">Fähigkeit, Funktionen selbst zu entwickeln</p></div>
+
+<div class="slide"><h2>Funktionen bieten die Möglichkeit, Code wiederzuverwenden</h2>
+<div class="anno"><pre class="cb">def print_max(a, b):
+    if a &gt; b:
+        print(a, 'is maximum')
+    else:
+        print(b, 'is maximum')
+
+print_max(3, 4)
+x, y = 5, 7
+print_max(x, y)</pre>
+<div class="notes"><div class="note">def leitet die Definition ein, dann folgen der Name und () (Pflicht!), Abschluss mit :</div><div class="note">a und b sind PARAMETER – Platzhalter in der Definition</div><div class="note">Der eingerückte Block ist der Funktionsrumpf</div><div class="note">3, 4 bzw. x, y sind ARGUMENTE – die konkreten Werte beim Aufruf</div></div></div>
+<p class="merke"><b>Parameter vs. Argument:</b> Parameter stehen in der Definition, Argumente übergibt man beim Aufruf. Als Argument geht alles: Literale, Variablen, sogar Funktionen.</p></div>
+
+<div class="slide"><h2>Variablen und Parameter sind lokal</h2>
+<div class="anno"><pre class="cb">x = 50
+
+def func(x):
+    print('x ist', x)
+    x = 2
+    print('lokales x ist', x)
+
+func(x)
+print('x ist immer noch', x)</pre>
+<div class="notes"><div class="note">Das x in der Funktion ist lokal: Es existiert nur im Block, in dem es definiert ist</div><div class="note">Den Gültigkeitsbereich nennt man Namespace</div><div class="note">Ausgabe: 50 / 2 / 50 – das globale x bleibt unverändert</div></div></div>
+<p>Mit <code>global x</code> in der Funktion weist man der globalen Variable einen Wert zu. Das sollte man aber <b>vermeiden</b>.</p>
+<textarea class="run" rows="7">x = 50
+def func():
+    global x
+    x = 2
+func()
+print(x)   # 2</textarea></div>
+
+<div class="slide"><h2>Default-Werte machen Parameter optional – aber nur am Ende</h2>
+<div class="anno"><pre class="cb">def say(message, times=1):
+    print(message * times)
+
+say('Hello')
+say('World', 5)</pre>
+<div class="notes"><div class="note">Mit = setzt man einen Default-Wert. Fehlt das Argument beim Aufruf, wird er verwendet.</div><div class="note">def f(a=1, b): ist ein SyntaxError – sonst wüsste Python bei f(5) nicht, ob 5 zu a oder b gehört</div></div></div>
+<h3>Keyword-Argumente</h3>
+<p>Argumente lassen sich auch über den Namen übergeben. Dann ist die Reihenfolge egal: <code>func(3, c=24)</code>, <code>func(c=50, a=100)</code>.</p></div>
+
+<div class="slide"><h2>Mit *param und **param sind beliebig viele Argumente möglich</h2>
+<div class="anno"><pre class="cb">def total(a=5, *numbers, **phonebook):
+    print('a', a)
+    for n in numbers:
+        print('n', n)
+    for name, nr in phonebook.items():
+        print(name, nr)
+
+total(10, 1, 2, 3, Jack=1123, John=2231)</pre>
+<div class="notes"><div class="note">*numbers sammelt alle übrigen Positions-Argumente in einem TUPEL</div><div class="note">**phonebook sammelt alle Keyword-Argumente in einem DICTIONARY</div><div class="note">Üblich: *args, **kwargs (kw = keyword)</div></div></div>
+<p class="falle"><b>Falle (Übung 4):</b> Ein Parameter <b>nach</b> <code>*args</code> kann nur noch als Keyword-Argument übergeben werden: <code>def gruss(*namen, sprache='de')</code> → Aufruf mit <code>gruss('A', 'B', sprache='en')</code>. Ohne Default-Wert und ohne Keyword-Argument gibt es einen TypeError.</p>
+<textarea class="run" rows="6">def gruss(*namen, sprache='de'):
+    for n in namen:
+        print('Hallo' if sprache == 'de' else 'Hello', n)
+
+gruss('Iheb', 'Jason')
+gruss('Arthur', sprache='en')</textarea></div>
+
+<div class="slide"><h2>Mit return werden Ergebnisse zurückgegeben</h2>
+<ul><li><code>return</code> beendet die Funktion <b>sofort</b> und gibt den Wert an den Aufrufer zurück.</li><li>Ohne return ergänzt Python implizit <code>return None</code>.</li><li><b>print ≠ return:</b> print zeigt nur etwas an, return gibt den Wert zum Weiterrechnen zurück. In der Klausur steht dort meist <code>return ergebnis</code>!</li></ul>
+<textarea class="run" rows="9">def maximum(x, y):
+    '''Gibt die größere von zwei Zahlen zurück.
+
+    Bei Gleichheit wird ein Hinweistext zurückgegeben.'''
+    if x == y:
+        return 'gleich groß'
+    return x if x > y else y
+
+print(maximum(2, 3) + 10)
+print(maximum.__doc__)</textarea>
+<p><b>Docstrings</b> stehen in <code>''' … '''</code> direkt am Anfang der Funktion. Python speichert sie in <code>__doc__</code>, IDEs zeigen sie beim Überfahren mit der Maus an.</p></div>
+</section>
+
+<!-- ============================== KAPITEL 5 -->
+<section class="kap" id="k5" data-k="5">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (5/10)</div><div class="tf-name">Module</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Verstehen, wofür Module eingesetzt werden und wie sie erzeugt und importiert werden</li></ul><p class="pfeil">Fähigkeit, Module selbst zu entwickeln</p></div>
+
+<div class="slide"><h2>Module bieten die Möglichkeit, Funktionen wiederzuverwenden</h2>
+<ul><li>Ein Modul ist eine Python-Datei mit der Endung <code>.py</code> – <b>jede</b> .py-Datei ist ein Modul.</li><li>Module können auch in C oder Rust geschrieben und compiliert sein.</li><li>Funktion = Anweisungen bündeln. Modul = gröber, mehrere Funktionen/Variablen/Klassen bündeln.</li></ul>
+<div class="anno"><pre class="cb">import sys
+
+print('Argumente:')
+for i in sys.argv:
+    print(i)
+print(sys.path)</pre>
+<div class="notes"><div class="note">import lädt das Modul. Umbenennen geht mit import sys as s</div><div class="note">sys.argv: Liste der Argumente beim Aufruf. argv[0] ist immer der Dateiname selbst</div><div class="note">sys ist eingebaut. Andere Module sucht Python in den Ordnern aus sys.path (das Projektverzeichnis ist immer dabei)</div></div></div></div>
+
+<div class="slide"><h2>Statt import kann auch from … import genutzt werden</h2>
+<div class="zwei"><pre class="cb">import math
+print(math.sqrt(16))</pre><pre class="cb">from math import sqrt
+print(sqrt(16))</pre></div>
+<p>Werden nur wenige Dinge gebraucht, ist <code>from … import</code> okay. In großen Projekten lieber <code>import</code>, um <b>Namenskollisionen</b> zu vermeiden.</p></div>
+
+<div class="slide"><h2>Beim Import führt Python den Top-Level-Code aus</h2>
+<div class="anno"><pre class="cb"># to_be_imported.py
+def hallo():
+    print('Hallo aus dem Modul')
+
+print('Top-level code is running')
+
+if __name__ == '__main__':
+    hallo()</pre>
+<div class="notes"><div class="note">Diese Zeile läuft bei JEDEM Import – meist unerwünscht</div><div class="note">__name__ hat jedes Modul automatisch</div><div class="note">Direkt ausgeführt: __name__ == '__main__'. Importiert: __name__ == 'to_be_imported'</div><div class="note">→ Code im if-Block läuft nur beim direkten Ausführen</div></div></div>
+<textarea class="run" rows="4">print(__name__)
+# Hier ist das __main__, weil der Code direkt ausgeführt wird.
+# In einer importierten Datei stünde dort der Modulname.</textarea></div>
+
+<div class="slide"><h2>Module lassen sich in Packages organisieren</h2>
+<ul><li>Ein <b>Package</b> ist ein Ordner mit Modulen darin.</li><li>Bis Python 3.2 brauchte jeder Package-Ordner eine <code>__init__.py</code>, seit 3.3 ist das nicht mehr nötig (PEP 420).</li></ul>
+<div class="zwei"><pre class="cb">taschenrechner/
+├── main.py
+└── rechnen/
+    ├── addieren.py
+    ├── subtrahieren.py
+    ├── multiplizieren.py
+    └── dividieren.py</pre>
+<pre class="cb"># main.py
+from rechnen import addieren
+from rechnen.dividieren import dividieren
+
+def main():
+    print(addieren.addieren(2, 3))
+
+if __name__ == '__main__':
+    main()</pre></div>
+<p class="merke"><b>Klausurtypisch (Übung 10):</b> <code>mathetools.py</code> mit Funktionen schreiben und in <code>main.py</code> über <code>import mathetools</code> nutzen: <code>mathetools.quadrat(4)</code>.</p></div>
+</section>
+<!-- ============================== KAPITEL 6 -->
+<section class="kap" id="k6" data-k="6">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (6/10)</div><div class="tf-name">Komplexe Datentypen</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Die eingebauten komplexen Datentypen kennenlernen</li></ul><p class="pfeil">Fähigkeit zu entscheiden, welcher Datentyp für ein Problem passt, und ihn im Code zu verwenden</p></div>
+
+<div class="slide"><h2>Auf einen Blick: Welcher Datentyp wofür?</h2>
+<table class="tab"><tr><th></th><th>list</th><th>tuple</th><th>str</th><th>dict</th><th>set</th></tr>
+<tr><td>Schreibweise</td><td><code>[1, 2]</code></td><td><code>(1, 2)</code></td><td><code>'ab'</code></td><td><code>{'k': 'v'}</code></td><td><code>{1, 2}</code></td></tr>
+<tr><td>geordnet</td><td>✔</td><td>✔</td><td>✔</td><td>✔ (seit 3.7, Einfügereihenfolge)</td><td>✘</td></tr>
+<tr><td>veränderbar</td><td>✔</td><td>✘</td><td>✘</td><td>✔</td><td>✔</td></tr>
+<tr><td>Index/Slicing</td><td>✔</td><td>✔</td><td>✔</td><td>✘ (Zugriff per Key)</td><td>✘</td></tr>
+<tr><td>Duplikate</td><td>✔</td><td>✔</td><td>✔</td><td>Keys eindeutig</td><td>✘ (entfernt)</td></tr>
+<tr><td>Bild</td><td>Einkaufsliste</td><td>DB-Ergebnis</td><td>Text</td><td>Adressbuch</td><td>Menge (Mathe)</td></tr></table>
+<p>list, tuple und str sind <b>Sequenzen</b>: <code>in</code>/<code>not in</code>, Index-Zugriff und Slicing gehen bei allen.</p></div>
+
+<div class="slide"><h2>Listen sind eine geordnete, veränderbare Sammlung von Objekten</h2>
+<textarea class="run" rows="16">shoplist = ['apple', 'mango', 'carrot', 'banana']
+print(len(shoplist), shoplist[0], shoplist[-1])
+
+shoplist.append('rice')          # hinten anhängen
+shoplist.extend(['Reis', 'Nudeln'])  # mehrere anhängen
+shoplist.insert(0, 'milk')       # an Position einfügen
+shoplist.remove('mango')         # nach WERT entfernen (erstes Vorkommen)
+olditem = shoplist.pop(0)        # nach INDEX entfernen + zurückgeben (ohne Index: letztes)
+del shoplist[0]                  # nach Index löschen
+shoplist.sort()                  # sortiert die Liste selbst (gibt None zurück!)
+print(olditem, shoplist)
+print(shoplist.index('carrot'), shoplist.count('rice'))
+
+for item in shoplist:
+    print(item, end=' ')</textarea>
+<p class="falle"><b>Falle:</b> <code>liste = liste.sort()</code> macht die Liste zu <code>None</code>. <code>sort()</code> arbeitet in-place, <code>sorted(liste)</code> gibt eine neue Liste zurück.</p></div>
+
+<div class="slide"><h2>Tupel sind geordnet, aber nicht veränderbar</h2>
+<ul><li>Wie Listen, aber ohne Methoden zum Ändern. Es gibt nur <code>count()</code> und <code>index()</code>.</li><li>Einsatz: Daten, die sich nicht ändern sollen (z. B. Ergebnisse von Datenbankabfragen)</li><li>Speichereffizienter (kein Reservespeicher für Änderungen) → bessere Performance bei großen Datenmengen</li></ul>
+<textarea class="run" rows="9">leer = ()
+eins = (5,)        # das Komma macht das Tupel!
+keins = (5)        # nur eine int in Klammern
+print(type(eins), type(keins))
+
+l1, l2 = [1, 2], [3]
+t = (l1, l2)
+l1.append(99)
+print(t)   # Tupel selbst unverändert – aber die Liste darin ist veränderbar</textarea></div>
+
+<div class="slide"><h2>Strings sind Sequenzen mit vielen eigenen Methoden</h2>
+<textarea class="run" rows="11">s = '  Rise to vote, sir.  '
+print(s.strip())            # Leerzeichen am Rand weg
+print(s.lower(), s.upper())
+print(s.replace('vote', 'go'))
+print('a,b,c'.split(','))   # → Liste
+print('-'.join(['a', 'b']))  # Liste → String
+print('Hallo'.startswith('Ha'), 'Hallo'.find('l'))
+print('42'.isdigit(), 'abc'.isalpha())
+# help(str) zeigt alle Methoden
+</textarea>
+<p>Strings sind <b>immutable</b>: Methoden wie <code>upper()</code> geben einen <b>neuen</b> String zurück, das Original bleibt gleich.</p></div>
+
+<div class="slide"><h2>Index und Slicing bei Sequenzen: sequenz[start:end:step]</h2>
+<div class="anno"><pre class="cb">name = 'swaroop'
+#       0123456
+#      -7654321
+name[0]      # 's'
+name[-1]     # 'p'
+name[1:3]    # 'wa'
+name[2:]     # 'aroop'
+name[:3]     # 'swa'
+name[::2]    # 'saop'
+name[::-1]   # 'pooraws' rückwärts</pre>
+<div class="notes"><div class="note">start: inklusive</div><div class="note">end: EXKLUSIVE – name[1:3] sind die Indizes 1 und 2</div><div class="note">step: Schrittweite (Standard 1), negativ = rückwärts</div><div class="note">Weggelassen = vom Anfang bzw. bis zum Ende</div></div></div>
+<textarea class="run" rows="3">s = 'super gemacht'
+print(s[::-1])
+print('carrot' in ['apple', 'carrot'])</textarea></div>
+
+<div class="slide"><h2>Ein Dictionary speichert Key-Value-Paare</h2>
+<ul><li>Wie ein Adressbuch: Man sucht einen Namen (Key) und findet die Adresse (Value).</li><li>Keys müssen <b>unveränderlich</b> sein (str, int, tuple, None, True – aber keine Liste!). Values sind beliebig.</li><li>Seit Python 3.7 geordnet nach Einfügereihenfolge. Eine Sortierung nach Größe muss man selbst machen.</li></ul>
+<textarea class="run" rows="17">ab = {'Swaroop': 'swaroop@x.com', 'Larry': 'larry@wall.org',
+      'Matsumoto': 'matz@ruby-lang.org', 'Spammer': 'spammer@hotmail.com'}
+print(ab['Larry'])                 # KeyError, falls nicht vorhanden
+print(ab.get('Nobody', 'unbekannt'))   # sicherer Zugriff mit Default
+ab['Guido'] = 'guido@python.org'   # hinzufügen / überschreiben
+del ab['Spammer']                  # löschen
+ab['Peter'] = ab.pop('Matsumoto')  # umbenennen: pop gibt den Wert zurück
+ab.update({'Larry': 'neu@x.de', 'Guido': 'g@x.de'})  # mehrere auf einmal
+print(list(ab.keys()))
+print(list(ab.values()))
+for name, mail in ab.items():
+    print(name, '->', mail)
+leer = dict.fromkeys(ab, '')       # gleiche Keys, Default-Wert
+print('Peter' in ab, len(ab))
+ab.clear()                         # leeren, Dict bleibt bestehen
+print(ab, leer)</textarea></div>
+
+<div class="slide"><h2>Sets entsprechen Mengen in der Mathematik</h2>
+<ul><li>Keine Duplikate (werden automatisch entfernt), keine Ordnung, kein Index</li><li>Schreibweise <code>{1, 2, 3}</code>. Achtung: <code>{}</code> ist ein leeres <b>Dict</b>, ein leeres Set ist <code>set()</code></li></ul>
+<textarea class="run" rows="9">bri = {'brazil', 'russia', 'india'}
+print('india' in bri)
+bric = bri.copy()
+bric.add('china')
+print(bric.issuperset(bri))
+bri.remove('russia')
+print(bri & bric)   # intersection (Schnittmenge)
+print(bri | {'x'})  # union (Vereinigung)
+print(bric - bri)   # difference (Differenz)</textarea></div>
+
+<div class="slide"><h2>Zuweisung kopiert nicht – sie erzeugt eine zweite Referenz</h2>
+<div class="anno"><pre class="cb">frau = ['Äpfel', 'Birnen', 'Tomaten']
+mann = frau
+mann.append('Bier')
+print(frau)   # Bier auch bei der Frau!</pre>
+<div class="notes"><div class="note">mann = frau: beide Namen zeigen auf DIESELBE Liste</div><div class="note">Lösung: mann = frau.copy() oder list(frau) oder frau[:]</div><div class="note">Deshalb braucht man bei Sets/Listen .copy()</div></div></div>
+<textarea class="run" rows="5">frau = ['Äpfel', 'Birnen', 'Tomaten']
+mann = frau.copy()
+mann.append('Bier')
+print(frau)
+print(mann)</textarea></div>
+</section>
+
+<!-- ============================== KAPITEL 7 -->
+<section class="kap" id="k7" data-k="7">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (7/10)</div><div class="tf-name">Input &amp; Output</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Verschiedene Arten von Inputs und Outputs kennenlernen</li></ul><p class="pfeil">Fähigkeit, Eingaben dynamisch zu verarbeiten und mit Dateien zu arbeiten</p></div>
+
+<div class="slide"><h2>Alles, was über input() kommt, ist ein String</h2>
+<textarea class="run" rows="4">x = input('Gib eine Zahl ein: ')
+print(type(x))
+y = int(x)        # Casting nötig zum Rechnen – ValueError bei Text!
+print(y * 2)</textarea></div>
+
+<div class="slide"><h2>Dateien können als Input und als Output dienen</h2>
+<div class="anno"><pre class="cb">poem = 'Programming is fun\nWhen the work is done\n'
+f = open('poem.txt', 'w')
+f.write(poem)
+f.close()
+
+f = open('poem.txt', 'a')
+f.write('use Python!\n')
+f.close()</pre>
+<div class="notes"><div class="note">open(datei, modus) baut eine Verbindung zur Datei auf</div><div class="note">'w' = schreiben – die Datei wird zuerst GELEERT</div><div class="note">close() schließt die Verbindung wieder</div><div class="note">'a' = append, also anhängen</div></div></div>
+<table class="tab"><tr><th>Modus</th><th>Bedeutung</th></tr><tr><td><code>'r'</code> / <code>'rt'</code></td><td>lesen, Text (Default)</td></tr><tr><td><code>'w'</code></td><td>schreiben (überschreibt)</td></tr><tr><td><code>'a'</code></td><td>anhängen</td></tr><tr><td><code>'rb'</code> / <code>'wb'</code></td><td>binär lesen/schreiben (z. B. pickle)</td></tr></table></div>
+
+<div class="slide"><h2>Der Kontextmanager with schließt Verbindungen automatisch</h2>
+<p>Bleiben Verbindungen offen (z. B. zwei gleichzeitig auf dieselbe Datei), kommt es zu unerwünschtem Verhalten. <code>with</code> schließt die Datei, sobald der Block vorbei ist – auch bei einem Fehler.</p>
+<textarea class="run" rows="20">with open('poem.txt', 'w', encoding='utf-8') as f:
+    f.write('Programming is fun\nWhen the work is done\nuse Python!\n')
+
+# 1) alles auf einmal – nur für kleine Dateien
+with open('poem.txt') as f:
+    print(f.read())
+
+# 2) Liste aller Zeilen (inkl. \n)
+with open('poem.txt') as f:
+    print(f.readlines())
+
+# 3) Zeile für Zeile – gut für große Dateien
+with open('poem.txt') as f:
+    for zeile in f:
+        print(zeile, end='')
+
+# 4) einzelne Zeilen
+with open('poem.txt') as f:
+    print(f.readline().strip())</textarea>
+<p><b>Encoding:</b> Python nutzt das Standard-Encoding des Systems (meist UTF-8). Dateien aus Legacy-Systemen braucht man evtl. mit <code>open(…, encoding='latin-1')</code>. Mit dem falschen Encoding wird aus „Täääxt“ Zeichensalat.</p></div>
+
+<div class="slide"><h2>Mit pickle lassen sich beliebige Python-Objekte persistieren</h2>
+<div class="anno"><pre class="cb">import pickle
+
+liste = ['apple', 'mango']
+with open('liste.data', 'wb') as f:
+    pickle.dump(liste, f)
+
+with open('liste.data', 'rb') as f:
+    geladen = pickle.load(f)
+print(geladen)</pre>
+<div class="notes"><div class="note">pickle muss importiert werden</div><div class="note">Binärdatei → Modus 'wb'</div><div class="note">dump(objekt, datei) speichert</div><div class="note">load(datei) liest wieder ein – Modus 'rb'</div></div></div></div>
+
+<div class="slide"><h2>Mit os und shutil arbeitet man mit Verzeichnissen und Dateien</h2>
+<table class="tab"><tr><th>Befehl</th><th>Wirkung</th></tr>
+<tr><td><code>os.getcwd()</code></td><td>aktuelles Verzeichnis (get current working directory)</td></tr>
+<tr><td><code>os.listdir(pfad)</code></td><td>Inhalt eines Ordners auflisten</td></tr>
+<tr><td><code>os.chdir(pfad)</code> / <code>os.chdir('..')</code></td><td>Verzeichnis wechseln / eine Ebene hoch</td></tr>
+<tr><td><code>os.path.join(a, b)</code></td><td>Pfad betriebssystemunabhängig zusammensetzen (/ vs. \)</td></tr>
+<tr><td><code>os.path.expanduser('~')</code></td><td>Home-Verzeichnis</td></tr>
+<tr><td><code>os.mkdir(name)</code></td><td>Ordner anlegen</td></tr>
+<tr><td><code>os.rename(a, b)</code> / <code>os.replace(a, b)</code></td><td>umbenennen. replace überschreibt ein vorhandenes Ziel und verhält sich auf allen Betriebssystemen gleich → empfohlen</td></tr>
+<tr><td><code>os.remove(datei)</code> / <code>os.rmdir(ordner)</code></td><td>Datei löschen / leeren(!) Ordner löschen</td></tr>
+<tr><td><code>shutil.move(quelle, ziel)</code></td><td>verschieben (sh = shell utility)</td></tr>
+<tr><td><code>shutil.copy(datei, ziel)</code> / <code>shutil.copytree(ordner, ziel)</code></td><td>Datei / ganzen Ordner kopieren</td></tr></table>
+<textarea class="run" rows="8">import os
+print(os.getcwd())
+if not os.path.exists('backup'):
+    os.mkdir('backup')
+with open(os.path.join('backup', 'notiz.txt'), 'w') as f:
+    f.write('gesichert')
+print(os.listdir('backup'))</textarea></div>
+</section>
+
+<!-- ============================== KAPITEL 8 -->
+<section class="kap" id="k8" data-k="8">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (8/10)</div><div class="tf-name">Ausnahmebehandlung</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Ausnahmesituationen (Exceptions) abfangen, damit das Programm nicht abbricht</li><li>Verstehen, wann Exception Handling sinnvoll ist und welche Fehler typisch sind</li></ul><p class="pfeil">Fähigkeit, gängige Fehler mit Exception Handling abzufangen</p></div>
+
+<div class="slide"><h2>Ohne Exception Handling bricht das Programm bei jedem Fehler ab</h2>
+<p>Für ein produktives System ist das keine gute User Experience. Typische Situationen:</p>
+<ul><li>Falsche Eingabe: „Gib eine Zahl ein: zwei“</li><li>Taschenrechner: Division durch 0</li><li>Abhängigkeit von anderen Systemen: Netzwerk, Dateien, Datenbank</li></ul></div>
+
+<div class="slide"><h2>Mit try … except werden Ausnahmen abgefangen</h2>
+<div class="anno"><pre class="cb">try:
+    zahl = int(input('Zahl: '))
+    print(10 / zahl)
+except ValueError:
+    print('Das war keine Zahl')
+except ZeroDivisionError as e:
+    print('Fehler:', e)
+else:
+    print('alles ok')
+finally:
+    print('läuft immer')</pre>
+<div class="notes"><div class="note">Im try-Block steht die „gefährdete“ Anweisung</div><div class="note">Mehrere except-Blöcke für verschiedene Fehlerarten möglich. Es greift der erste passende.</div><div class="note">as e gibt Zugriff auf die Fehlermeldung</div><div class="note">Zusatz: else läuft, wenn KEIN Fehler kam. finally läuft immer (z. B. zum Aufräumen).</div></div></div>
+<textarea class="run" rows="9">try:
+    a = float(input('Zahl 1: '))
+    b = float(input('Zahl 2: '))
+    print('Ergebnis:', a / b)
+except ZeroDivisionError:
+    print('Division durch 0 ist nicht erlaubt')
+except ValueError:
+    print('Bitte nur Zahlen eingeben')
+print('Programm läuft weiter')</textarea></div>
+
+<div class="slide"><h2>Es können auch eigene Exceptions gebaut und geworfen werden</h2>
+<div class="anno"><pre class="cb">class ShortInputException(Exception):
+    def __init__(self, length, atleast):
+        Exception.__init__(self)
+        self.length = length
+        self.atleast = atleast
+
+try:
+    text = input('Text: ')
+    if len(text) &lt; 3:
+        raise ShortInputException(len(text), 3)
+except ShortInputException as ex:
+    print(f'Länge {ex.length}, erwartet mind. {ex.atleast}')</pre>
+<div class="notes"><div class="note">Eigene Exception-Klasse: erbt von Exception (Vererbung, siehe OOP)</div><div class="note">raise &lt;Exception&gt; wirft eine Exception zur Laufzeit</div><div class="note">Sie wird wie jede andere abgefangen und behandelt</div></div></div></div>
+
+<div class="slide"><h2>Häufige Fehlerarten solltest du sofort erkennen</h2>
+<table class="tab"><tr><th>Exception</th><th>Beispiel</th><th>Ursache</th></tr>
+<tr><td><code>ValueError</code></td><td><code>int('abc')</code></td><td>richtiger Typ, ungültiger Wert</td></tr>
+<tr><td><code>TypeError</code></td><td><code>'a' + 3</code></td><td>Typen passen nicht zusammen / falsche Anzahl Argumente</td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td><code>10 / 0</code></td><td>Division durch 0</td></tr>
+<tr><td><code>NameError</code></td><td><code>print(xyz)</code></td><td>Variable nicht definiert (oft Tippfehler)</td></tr>
+<tr><td><code>IndexError</code></td><td><code>[1, 2][5]</code></td><td>Index außerhalb der Liste</td></tr>
+<tr><td><code>KeyError</code></td><td><code>{'a': 1}['b']</code></td><td>Key nicht im Dict</td></tr>
+<tr><td><code>AttributeError</code></td><td><code>'x'.foo()</code></td><td>Objekt hat diese Methode/dieses Attribut nicht</td></tr>
+<tr><td><code>FileNotFoundError</code>, <code>PermissionError</code></td><td><code>open('gibtsnicht.txt')</code></td><td>Fehler beim Zugriff auf Datei, DB, Webserver …</td></tr>
+<tr><td><code>SyntaxError</code>, <code>IndentationError</code></td><td><code>if x = 5</code></td><td>Code verletzt die Sprachregeln – kann man nicht abfangen</td></tr></table>
+<p class="merke"><b>Tipps:</b> Exceptions sind die Erklärung des Programms, dass etwas nicht funktioniert. Wer pauschal alles abfängt, verliert diese Rückmeldung. Deshalb gezielt dort einsetzen, wo mit Fehlern zu rechnen ist – vor allem an Schnittstellen zur Außenwelt (Input &amp; Output).</p></div>
+</section>
+<!-- ============================== KAPITEL 9 -->
+<section class="kap" id="k9" data-k="9">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (9/10)</div><div class="tf-name">Objektorientierte Programmierung</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Die Ziele der objektorientierten Programmierung verstehen</li><li>Die Konzepte verstehen, mit denen sie erreicht werden</li></ul><p class="pfeil">Fähigkeit, ein Programm objektorientiert zu entwickeln</p></div>
+
+<div class="slide"><h2>OOP macht große Anwendungen lesbar und wartbar</h2>
+<div class="zwei"><div class="box"><h3>Imperativ / prozedural</h3><p>Eine Anweisung nach der anderen, mit Funktionen, Schleifen, Verzweigungen. Gut für kleine Skripte. Je größer die Lösung, desto unübersichtlicher.</p></div>
+<div class="box"><h3>Objektorientiert</h3><p>Objekte bündeln Daten und Verhalten und schicken sich Nachrichten („ich will einen Kaffee“ → „mache einen Kaffee“). Viele Personen können an einer Anwendung arbeiten.</p></div></div>
+<p>Beispiel Adressbuch: Drei parallele Listen (Namen, Telefon, E-Mail) oder <code>{'Arthur': [123, 'arthur@web.de']}</code> sind schlecht lesbar. Besser ist ein <b>eigener Typ</b> „Kontakt“.</p></div>
+
+<div class="slide"><h2>Klassen sind Templates, Objekte sind Instanzen davon</h2>
+<div class="anno"><pre class="cb">class Person:
+    def __init__(self, name, email):
+        self.name = name
+        self.email = email
+
+    def say_hi(self):
+        print('Hallo, ich bin', self.name)
+
+p = Person('Vetter', 'vetter@dhbw.de')
+p.say_hi()
+print(p)</pre>
+<div class="notes"><div class="note">class + Name in PascalCase + :</div><div class="note">__init__ initialisiert das neue Objekt und legt fest, welche Argumente bei der Instanziierung nötig sind</div><div class="note">self.name = name legt eine Instanzvariable an</div><div class="note">Methoden = Funktionen in der Klasse, mit self als erstem Parameter</div><div class="note">Instanziierung wie ein Funktionsaufruf mit (). p referenziert das Objekt</div><div class="note">print(p) ohne __str__ → &lt;__main__.Person object at 0x…&gt; (Modul, Klasse, Speicheradresse)</div></div></div>
+<ul><li><b>Attribute</b> = Variablen + Methoden. In der Klasse werden sie definiert, im Objekt haben sie konkrete Werte.</li><li><b>self</b> ist die Referenz auf das Objekt selbst. Beim Aufruf übergibt man es nicht: <code>p.say_hi()</code> wird intern zu <code>Person.say_hi(p)</code>.</li><li>Methode vs. Funktion: Beide entstehen mit <code>def</code>, Methoden stehen aber in einer Klasse, haben <code>self</code> und werden mit <code>objekt.methode()</code> aufgerufen.</li></ul></div>
+
+<div class="slide"><h2>Instanzvariablen gehören dem Objekt, Klassenvariablen der Klasse</h2>
+<div class="anno"><pre class="cb">class Robot:
+    population = 0
+
+    def __init__(self, name):
+        self.name = name
+        Robot.population += 1
+
+    def die(self):
+        Robot.population -= 1
+
+    @classmethod
+    def how_many(cls):
+        print(f'{cls.population} Roboter')
+
+    @staticmethod
+    def ist_gueltig(name):
+        return len(name) &gt; 0</pre>
+<div class="notes"><div class="note">Klassenvariable: ohne self, von ALLEN Objekten geteilt</div><div class="note">Instanzvariable: über self, gehört nur diesem Objekt</div><div class="note">Zugriff auf die Klassenvariable über Klasse.variable. Mit self.population += 1 entstünde eine neue Instanzvariable!</div><div class="note">@classmethod: cls statt self – Zugriff nur auf Klassenvariablen, Aufruf über Robot.how_many()</div><div class="note">@staticmethod: weder self noch cls – eine „Hilfsmethode“, die nur ordentlich in der Klasse liegt</div></div></div>
+<textarea class="run" rows="10">class Robot:
+    population = 0
+    def __init__(self, name):
+        self.name = name
+        Robot.population += 1
+
+r1 = Robot('R2-D2')
+r2 = Robot('C-3PO')
+print(Robot.population, r1.population, r2.name)
+print(dir(r1)[:5])   # dir zeigt alle Attribute, auch die Dunder-Methoden</textarea>
+<p><b>UML-Klassendiagramm:</b> drei Fächer – Klassenname | Attribute (<code>name : str</code>) | Methoden. Klassenvariablen und Klassenmethoden werden <u>unterstrichen</u> dargestellt.</p></div>
+
+<div class="slide"><h2>Datenkapselung schützt Daten vor dem Zugriff von außen</h2>
+<p>Daten und ihre Methoden werden in einer Klasse „gekapselt“. Ziel: Daten vor ungewollten Änderungen schützen und den Zugriff nur kontrolliert über Methoden erlauben.</p>
+<div class="anno"><pre class="cb">class Person:
+    def __init__(self, name, gehalt):
+        self.name = name
+        self._alter = 30
+        self.__gehalt = gehalt
+
+    def __berechne(self):
+        return self.__gehalt * 12</pre>
+<div class="notes"><div class="note">öffentlich: jeder darf zugreifen</div><div class="note">_ : reine Namenskonvention („bitte nicht von außen nutzen“) – Zugriff funktioniert trotzdem</div><div class="note">__ : Name Mangling → intern heißt es _Person__gehalt. p.__gehalt gibt einen AttributeError</div><div class="note">Private Methoden funktionieren genauso mit _ / __</div></div></div>
+<p class="merke">Python kennt <b>keine echten</b> privaten Variablen – nur Konventionen. Über <code>p._Person__gehalt</code> käme man trotzdem dran (schlechter Stil!). Java hat echte private Variablen, die man über Getter und Setter anspricht.</p>
+<textarea class="run" rows="7">class Computer:
+    def __init__(self):
+        self._name = 'Mac'
+        self.__name = 'geheim'
+mac = Computer()
+print(mac._name)
+print(mac._Computer__name)   # print(mac.__name) → AttributeError</textarea></div>
+
+<div class="slide"><h2>In Python ersetzt property die klassischen Getter und Setter</h2>
+<div class="anno"><pre class="cb">class Person:
+    def __init__(self, name):
+        self._name = name
+
+    @property
+    def name(self):
+        return self._name
+
+    @name.setter
+    def name(self, value):
+        if not value:
+            raise ValueError('Name darf nicht leer sein.')
+        self._name = value</pre>
+<div class="notes"><div class="note">Klassisch (Java-Stil): get_name() / set_name(wert)</div><div class="note">@property: Zugriff ohne Klammern wie auf ein Attribut: p.name</div><div class="note">@name.setter: p.name = 'Ben' ruft diese Methode auf → Validierungslogik ist möglich</div><div class="note">Ohne Setter ist das Attribut schreibgeschützt (AttributeError beim Zuweisen)</div></div></div>
+<textarea class="run" rows="8">class Person:
+    def __init__(self, name): self._name = name
+    @property
+    def name(self): return self._name
+p = Person('Anna')
+p2 = p            # KEINE Kopie – beide zeigen auf dasselbe Objekt
+p2._name = 'Berta'
+print(p.name)</textarea></div>
+
+<div class="slide"><h2>Vererbung: Eine Unterklasse IST eine Oberklasse</h2>
+<ul><li>Die Unterklasse erbt <b>alles</b> von der Oberklasse (Variablen und Methoden) und kann eigene ergänzen. Man spricht auch von Generalisierung.</li><li>Einfachvererbung (eine Oberklasse) vs. Mehrfachvererbung (mindestens zwei)</li><li>UML: Pfeil mit leerem Dreieck von der Unterklasse zur Oberklasse (Hund → Säugetier)</li></ul>
+<div class="anno"><pre class="cb">class Saeugetier:
+    def __init__(self, name):
+        self.name = name
+
+    def atmen(self):
+        return f'{self.name} atmet Luft.'
+
+class Hund(Saeugetier):
+    def __init__(self, name, herrchen):
+        super().__init__(name)
+        self.herrchen = herrchen
+
+    def bellen(self):
+        return f'{self.name} bellt.'</pre>
+<div class="notes"><div class="note">Die Oberklasse steht in () hinter dem Klassennamen</div><div class="note">Zum Erweitern wird __init__ in der Unterklasse neu geschrieben …</div><div class="note">… super().__init__(name) ruft die Version der Oberklasse auf – OHNE self</div><div class="note">Zusätzliche Attribute/Methoden nur für Hund. Eine Katze(Saeugetier) kann nicht bellen → AttributeError</div></div></div>
+<textarea class="run" rows="13">class Saeugetier:
+    def __init__(self, name):
+        self.name = name
+    def atmen(self):
+        return f'{self.name} atmet Luft.'
+class Hund(Saeugetier):
+    def __init__(self, name, herrchen):
+        super().__init__(name)
+        self.herrchen = herrchen
+    def bellen(self):
+        return f'{self.name} bellt.'
+bello = Hund('Bello', 'Otto')
+print(bello.atmen(), bello.bellen(), bello.herrchen, isinstance(bello, Saeugetier))</textarea></div>
+
+<div class="slide"><h2>Bei Mehrfachvererbung entscheidet die Method Resolution Order</h2>
+<div class="anno"><pre class="cb">class Eltern1:
+    def methode(self):
+        return 'Eltern1'
+
+class Eltern2:
+    def methode(self):
+        return 'Eltern2'
+
+class Kind(Eltern1, Eltern2):
+    pass
+
+print(Kind().methode())
+print(Kind.__mro__)</pre>
+<div class="notes"><div class="note">Beide Eltern haben dieselbe Methode</div><div class="note">MRO: von links nach rechts → Eltern1 gewinnt</div><div class="note">Bei Kind(Eltern2, Eltern1) gewänne Eltern2</div></div></div></div>
+
+<div class="slide"><h2>Polymorphismus: gleicher Aufruf, unterschiedliches Verhalten</h2>
+<div class="zwei"><div class="box"><h3>Methodenüberladung (Java)</h3><p>Mehrere Methoden mit gleichem Namen, aber unterschiedlichen Parametern. Welche läuft, hängt von den Argumenten ab. <b>Python unterstützt das nicht</b>: Die zuletzt definierte Methode überschreibt die anderen. Ersatz: Default-Werte, <code>*args/**kwargs</code> und if-Prüfungen im Code.</p></div>
+<div class="box"><h3>Methodenüberschreibung (Python ✔)</h3><p>Die Unterklasse definiert eine geerbte Methode neu. Der aufrufende Code muss die konkrete Klasse nicht kennen.</p></div></div>
+<textarea class="run" rows="16">class Saeugetier:
+    def sprich(self):
+        return 'Hallo!'
+
+class Katze(Saeugetier):
+    def sprich(self):
+        return 'Miau!'
+
+class Schaf(Saeugetier):
+    def sprich(self):
+        return 'Bäääh!'
+
+def lass_sprechen(tiere):          # kennt nur die Schnittstelle sprich()
+    for tier in tiere:
+        print(tier.sprich())
+
+lass_sprechen([Saeugetier(), Katze(), Schaf()])</textarea></div>
+
+<div class="slide"><h2>Abstrakte Klassen definieren Templates und Schnittstellen</h2>
+<div class="anno"><pre class="cb">from abc import ABC, abstractmethod
+
+class Saeugetier(ABC):
+    @abstractmethod
+    def sprich(self):
+        pass
+
+class Hund(Saeugetier):
+    def sprich(self):
+        return 'Wuff'</pre>
+<div class="notes"><div class="note">Klasse ABC und Decorator abstractmethod importieren</div><div class="note">Erbt von ABC → abstrakt: nicht instanziierbar, sobald es mindestens eine abstrakte Methode gibt</div><div class="note">@abstractmethod: nicht implementiert, MUSS in den Unterklassen implementiert werden</div><div class="note">Vorteil: Vorgabe, welche Methoden alle Unterklassen haben müssen</div></div></div>
+<textarea class="run" rows="12">from abc import ABC, abstractmethod
+class Saeugetier(ABC):
+    @abstractmethod
+    def sprich(self):
+        pass
+class Hund(Saeugetier):
+    def sprich(self):
+        return 'Wuff'
+print(Hund().sprich())
+try:
+    Saeugetier()
+except TypeError as e:
+    print('TypeError:', e)</textarea></div>
+
+<div class="slide"><h2>Aggregation und Komposition: Etwas ist Teil von etwas anderem</h2>
+<div class="zwei"><div class="box"><h3>Aggregation ◇</h3><p>Die Teile leben <b>unabhängig</b> vom Ganzen. Ein Buch existiert auch ohne Bücherregal. Löscht man das Regal, gibt es die Bücher weiter.</p><p>Python: Teil wird <b>außerhalb</b> erzeugt und übergeben.</p><p>Gegenüber Vererbung: schwächere Kopplung, beide Klassen lassen sich unabhängig ändern.</p></div>
+<div class="box"><h3>Komposition ◆</h3><p>Das Teil lebt und stirbt <b>mit dem Ganzen</b>. Wird das Buch verbrannt, verbrennen die Seiten mit.</p><p>Python: Teil wird <b>innerhalb</b> des Ganzen erzeugt.</p></div></div>
+<div class="zwei"><pre class="cb"># Aggregation
+class Regal:
+    def __init__(self):
+        self.buecher = []
+    def hinzufuegen(self, buch):
+        self.buecher.append(buch)
+
+b = Buch('1984', 'Orwell')   # außen erzeugt
+r = Regal()
+r.hinzufuegen(b)
+del r          # b lebt weiter</pre>
+<pre class="cb"># Komposition
+class Regal:
+    def __init__(self):
+        self.buecher = []
+    def buch_hinzufuegen(self, titel, autor):
+        buch = Buch(titel, autor)  # innen erzeugt
+        self.buecher.append(buch)
+
+r = Regal()
+r.buch_hinzufuegen('1984', 'Orwell')
+del r          # Bücher weg</pre></div>
+<p>UML: Aggregation = leere Raute ◇ am Ganzen, Komposition = gefüllte Raute ◆ am Ganzen.</p></div>
+
+<div class="slide"><h2>Dunder-Methoden steuern Standardverhalten</h2>
+<ul><li>„Double underscore“ bzw. magische Methoden: <code>__name__</code>. Der Interpreter ruft sie bei bestimmten Aktionen automatisch auf.</li><li><code>__new__()</code> ist der Konstruktor und ruft automatisch <code>__init__()</code> auf. <code>__del__()</code> ist der Destruktor.</li><li><code>__str__</code>: lesbare Ausgabe für <b>Nutzer</b> (print). <code>__repr__</code>: eindeutige Darstellung für <b>Entwickler</b> (Debugging).</li></ul>
+<textarea class="run" rows="12">class Testklasse:
+    def __init__(self, name, zahl):
+        self.name = name
+        self.zahl = zahl
+    def __str__(self):
+        return f'Testklasse mit Name: {self.name} und Zahl: {self.zahl}'
+    def __repr__(self):
+        return f'Testklasse({self.name!r}, {self.zahl!r})'
+
+t = Testklasse('Beispiel', 5)
+print(t)
+print(repr(t))</textarea></div>
+</section>
+
+<!-- ============================== KAPITEL 10 -->
+<section class="kap" id="k10" data-k="10">
+<div class="titelfolie"><div class="tf-nr">Vorlesung (10/10)</div><div class="tf-name">Standard Library und weitere bekannte Module</div><div class="tf-prof">Prof. Dr. Arthur Vetter</div></div>
+<div class="lz"><b>Lernziele</b><ul><li>Weitere Standard-Module und externe Module kennenlernen und installieren</li><li>Unittests erstellen, Code mit Lintern prüfen</li></ul><p class="pfeil">Fähigkeit, Tests zu erstellen und automatisiert auszuführen</p></div>
+
+<div class="slide"><h2>Für Logs bietet Python das Modul logging</h2>
+<p><code>print()</code> ist gut zum Lernen. Eine Anwendung, die „im Hintergrund“ läuft, schreibt stattdessen <b>Logs</b> in eine Datei, die man später analysieren kann.</p>
+<div class="anno"><pre class="cb">import logging
+
+logging.basicConfig(
+    filename='app.log',
+    level=logging.INFO,
+    format='%(asctime)s %(name)s %(levelname)s %(message)s')
+logger = logging.getLogger(__name__)
+
+logger.info('User hat Kontakt hinzugefügt')
+logger.warning('Ungültige Eingabe')</pre>
+<div class="notes"><div class="note">Modul importieren</div><div class="note">Konfiguration nach Bedarf (Datei, ab welchem Level, Format)</div><div class="note">Ein Logger je Modul – im Log sieht man, welches Modul geschrieben hat</div><div class="note">Logeintrag erstellen</div></div></div>
+<table class="tab"><tr><th>Level</th><th>Wann</th></tr><tr><td>NOTSET</td><td>Default, in der Praxis kaum genutzt</td></tr><tr><td>DEBUG</td><td>Details zum Nachvollziehen von Fehlern</td></tr><tr><td>INFO</td><td>Was das Programm gerade macht</td></tr><tr><td>WARNING</td><td>Unerwartetes, noch kein Fehler</td></tr><tr><td>ERROR</td><td>Ein Fehler ist aufgetreten</td></tr><tr><td>CRITICAL</td><td>Kritisch, Programm musste beendet werden</td></tr></table></div>
+
+<div class="slide"><h2>Der Debugger in VS Code macht den Programmablauf sichtbar</h2>
+<ul><li><b>Breakpoints:</b> Die Ausführung stoppt an dieser Zeile, man sieht alle Variablenwerte.</li><li><b>Step Over:</b> über eine Funktion hinweg · <b>Step Into:</b> in die Funktion hinein · <b>Step Out:</b> bis zum Ende der aktuellen Funktion</li><li>Variablen-, Speicher- und Registerinspektion</li></ul></div>
+
+<div class="slide"><h2>math und random: erst nachschauen, dann selbst programmieren</h2>
+<textarea class="run" rows="11">import math, random
+print(math.sqrt(16), math.pi, math.floor(2.7), math.ceil(2.1))
+print(math.factorial(50))
+
+print(random.random())          # float in [0, 1)
+print(random.randint(1, 6))     # int, beide Grenzen inklusive
+print(random.choice(['a', 'b', 'c']))
+liste = [1, 2, 3, 4]
+random.shuffle(liste)
+print(liste, random.sample(range(10), 3))</textarea></div>
+
+<div class="slide"><h2>Lambda-Funktionen, List Comprehensions und Typannotationen</h2>
+<div class="zwei"><div><h3>lambda &lt;argumente&gt;: &lt;expression&gt;</h3><p>Anonyme Funktion ohne Namen. Das Ergebnis der Expression ist automatisch der Rückgabewert. Wird oft als Argument an andere Funktionen übergeben (sorted, map, filter).</p></div>
+<div><h3>[expression for x in liste if bedingung]</h3><p>Neue Liste aus einer bestehenden in <b>einer</b> Anweisung. Meist performanter als eine Schleife. Die if-Bedingung ist optional.</p></div></div>
+<textarea class="run" rows="12">punkte = [{'x': 2, 'y': 3}, {'x': 4, 'y': 1}]
+print(sorted(punkte, key=lambda p: p['y']))
+print(list(map(lambda x: x * 2, [1, 2, 3])))
+print(list(filter(lambda x: x > 1, [0, 1, 2, 3])))
+
+zahlen = [1, 2, 3, 4, 5, 6]
+print([x * 2 for x in zahlen if x > 2])
+
+def addiere(a: int, b: int) -> int:     # Typannotation: rein informativ!
+    return a + b
+print(addiere('a', 'b'))                # läuft trotzdem</textarea></div>
+
+<div class="slide"><h2>Externe Module installiert man mit pip – am besten in einer virtuellen Umgebung</h2>
+<ul><li>Der <b>Python Package Index</b> (pypi.org) bietet externe Module: pandas, SQLAlchemy, Pydantic, Django, FastAPI, Requests, Streamlit, OpenCV, TensorFlow, DuckDB …</li><li><code>pip install &lt;paket&gt;</code> / <code>pip uninstall &lt;paket&gt;</code>; pip prüfen: <code>python3 -m pip --version</code></li><li>Problem: Alles landet global → Versionskonflikte zwischen Projekten. Lösung: <b>virtuelle Umgebung</b> pro Projekt.</li></ul>
+<pre class="cb"># erzeugen
+python3 -m venv .venv          # Windows: py -m venv .venv
+# aktivieren
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install streamlit</pre>
+<p><b>Poetry</b> legt automatisch venv und Projektstruktur an (<code>src</code>, <code>tests</code>): <code>poetry new &lt;pfad&gt;</code>, <code>poetry add &lt;paket&gt;</code>. Abhängigkeiten stehen in <code>poetry.lock</code>, auf einem neuen Rechner reicht <code>poetry install</code>.</p></div>
+
+<div class="slide"><h2>Automatisierte Unittests sichern ab, dass der Code nach Änderungen noch funktioniert</h2>
+<div class="anno"><pre class="cb"># tests/test_addition.py
+import unittest
+from addition import addiere
+
+class TestAddition(unittest.TestCase):
+    def setUp(self):
+        self.werte = (2, 3)
+
+    def test_positiv(self):
+        self.assertEqual(addiere(2, 3), 5)
+
+    def test_negativ(self):
+        self.assertEqual(addiere(-1, -1), -2)
+
+    def test_fehler(self):
+        with self.assertRaises(TypeError):
+            addiere('a', 1)
+
+if __name__ == '__main__':
+    unittest.main()</pre>
+<div class="notes"><div class="note">Testdatei: test_&lt;modulname&gt;.py im Ordner tests. Das zu testende Modul liegt in src und enthält keinen Testcode</div><div class="note">TestCase: Klasse, die von unittest.TestCase erbt</div><div class="note">setUp() läuft vor JEDER Testmethode (z. B. Objekt instanziieren), tearDown() danach (aufräumen)</div><div class="note">Testmethoden MÜSSEN mit test beginnen</div><div class="note">Assertions: assertEqual, assertTrue, assertFalse, assertRaises …</div><div class="note">Ausführen: python -m unittest (mit Poetry: poetry run python -m unittest)</div></div></div>
+<textarea class="run" rows="17">import unittest, sys
+
+def dividiere(a, b):
+    return a / b
+
+class TestDivision(unittest.TestCase):
+    def test_normal(self):
+        self.assertEqual(dividiere(6, 3), 2)
+    def test_null(self):
+        with self.assertRaises(ZeroDivisionError):
+            dividiere(1, 0)
+    def test_falsch(self):
+        self.assertTrue(dividiere(1, 4) == 0.25)
+
+# in einer echten Datei: unittest.main() bzw. python -m unittest
+suite = unittest.TestLoader().loadTestsFromTestCase(TestDivision)
+unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)</textarea></div>
+
+<div class="slide"><h2>Linter prüfen Syntax und Style – Tests die Semantik</h2>
+<ul><li>Der Standard-Style-Guide für Python ist <b>PEP 8</b> (PEP = Python Enhancement Proposal).</li><li><b>Pylint</b> prüft Konformität (Einrückung, Leerzeilen), Namen (sprechend, snake_case) und problematischen Code. Installation per <code>pip install pylint</code> oder als VS-Code-Erweiterung. Funde stehen unter „Problems“.</li><li>Vorteile: Zeitersparnis, Einheitlichkeit, Wartbarkeit</li><li class="merke-li"><b>Merke:</b> Code wird wesentlich häufiger gelesen als geschrieben.</li></ul></div>
+</section>
+
+<!-- ============================== KLAUSURFORMAT -->
+<section class="kap" id="klausur" data-k="0">
+<div class="titelfolie dunkel"><div class="frage-kreis">?</div><div><div class="tf-name">So sieht die Klausur aus</div><div class="tf-prof">Format &amp; Strategie</div></div></div>
+<div class="slide"><h2>Die Klausur läuft in Notebook-Zellen auf einer virtuellen Maschine</h2>
+<ul><li>Alle Hilfsmittel auf der VM sind erlaubt (Taschenrechner, IDE …) → <b>Code immer ausführen und testen</b>, bevor du ihn abgibst.</li><li>In den Antwortzellen ersetzt du <code>...</code> durch deine Antwort.</li></ul>
+<div class="zwei"><div><h3>Theorie / Multiple Choice</h3><pre class="cb">antwort_aufgabe_1 = """
+1
+"""</pre><p>Bei MC: genau <b>eine</b> Antwort richtig, als Zahl angeben.</p></div>
+<div><h3>Programmieraufgabe</h3><pre class="cb">def programmieraufgabe(a):
+    ergebnis = a
+    return ergebnis</pre><p>Funktionsname und Signatur <b>nicht ändern</b>, Ergebnis mit <code>return</code> zurückgeben.</p></div></div>
+<h3>Aufgabentypen der Probeklausur</h3>
+<table class="tab"><tr><th>Typ</th><th>Beispiel</th><th>Punkte</th><th>Hier üben</th></tr>
+<tr><td>Multiple Choice</td><td>Sequenzen vs. Dictionaries</td><td>2</td><td><a href="#training" data-filter="mc">MC-Training</a></td></tr>
+<tr><td>Programmieraufgabe</td><td>Eingabe + Schleife + Ergebnis</td><td>10</td><td><a href="#training" data-filter="code">Programmieren</a></td></tr>
+<tr><td>Fehler finden</td><td>Klasse Klausur korrigieren, <b>ohne Zeilen hinzuzufügen oder zu löschen</b></td><td>10</td><td><a href="#training" data-filter="debug">Fehlersuche</a></td></tr>
+<tr><td>Theorie</td><td>Vorteil abstrakter Klassen + Beispiel</td><td>2</td><td><a href="#training" data-filter="theorie">Theorie</a></td></tr></table></div>
+<div class="slide"><h2>Checkliste für die Fehlersuche</h2>
+<ol class="check"><li>Fehlen Doppelpunkte nach <code>def</code>, <code>class</code>, <code>if/elif/else</code>, <code>for</code>, <code>while</code>, <code>with</code>, <code>try/except</code>?</li><li>Stimmen die Einrückungen (4 Leerzeichen, Methoden auf gleicher Ebene)?</li><li>Tippfehler in Schlüsselwörtern und Namen: <code>retrun</code>, <code>__inIt__</code>, <code>Anzahl ≠ anzahl</code></li><li><code>=</code> (Zuweisung) vs. <code>==</code> (Vergleich), <code>=+</code> vs. <code>+=</code></li><li>Strings: gleiche Anführungszeichen? f-String mit <code>{}</code> statt <code>()</code>?</li><li>Methoden: <code>self</code> als erster Parameter? Attribute über <code>self.x = x</code>?</li><li><code>super().__init__(…)</code> mit Klammern und ohne self?</li><li>Methoden mit <code>()</code> aufgerufen: <code>strip()</code>, nicht <code>strip</code>?</li><li>Richtige Exception-Namen: <code>ZeroDivisionError</code>, <code>ValueError</code></li><li>Dict <code>{}</code> vs. Liste <code>[]</code>, Dateimodus <code>'r'</code> vs. <code>'w'</code></li></ol></div>
+<div class="slide"><h2>Strategie für Programmieraufgaben</h2>
+<ol class="check"><li>Aufgabe in Teilschritte zerlegen: Eingabe → Verarbeitung → Ausgabe</li><li><code>input()</code> liefert str → casten</li><li>Ist etwas unklar (z. B. ob der Zähler bei 0 oder 1 startet)? Eine Variante wählen und die <b>Annahme als Kommentar</b> notieren.</li><li>Mit Beispielwerten testen, auch Randfälle (0, leer, negativ, Text)</li><li>Steht in der Aufgabe „ausgeben“, nutze <code>print</code>. Gibt es ein <code>return ergebnis</code>-Gerüst, gib den Wert zurück. Im Zweifel beides.</li></ol></div>
+</section>
+
+<!-- ============================== SPICKZETTEL -->
+<section class="kap" id="spick" data-k="0">
+<div class="titelfolie"><div class="tf-nr">Auf einer Seite</div><div class="tf-name">Spickzettel</div><div class="tf-prof">Alles Wichtige zum Wiederholen am Sonntagabend</div></div>
+<div class="spick">
+<div><h3>Grundlagen</h3><pre class="cb">x = int(input('Zahl: '))   # input → str
+print(f'{x:.2f}', end='', sep=',')
+7 // 2 → 3   7 % 2 → 1   2**3 → 8
+x += 1     # a = a + 1
+type(x), id(x), isinstance(x, int)</pre></div>
+<div><h3>Kontrollfluss</h3><pre class="cb">if a: … elif b: … else: …
+match x:
+    case 1 | 2: …
+    case n if n &gt; 5: …
+    case _: …
+for i in range(start, stop, step): …
+while bed: … break / continue
+for …: … else: …  # nicht nach break</pre></div>
+<div><h3>Funktionen</h3><pre class="cb">def f(a, b=2, *args, **kwargs):
+    '''Docstring'''
+    return a + b     # ohne return → None
+f(1, b=5)            # Keyword-Argument
+global x             # vermeiden</pre></div>
+<div><h3>Module</h3><pre class="cb">import math as m
+from math import sqrt
+if __name__ == '__main__':
+    main()
+# Package = Ordner mit Modulen</pre></div>
+<div><h3>Listen / Tupel / Strings</h3><pre class="cb">l.append(x) l.extend(l2) l.insert(i, x)
+l.remove(x) l.pop(i) del l[i] l.sort()
+sorted(l) len(l) l.index(x) l.count(x)
+t = (5,)       # Tupel mit 1 Element
+s.strip() s.lower() s.split(',') ','.join(l)
+seq[start:end:step]   seq[::-1]
+kopie = l.copy()</pre></div>
+<div><h3>Dict / Set</h3><pre class="cb">d[k] = v   d.get(k, default)  del d[k]
+d.keys() d.values() d.items() d.pop(k)
+d.update({...}) d.clear() dict.fromkeys(keys, v)
+s = {1, 2}  set()  s.add(x) s.remove(x)
+a &amp; b  a | b  a - b</pre></div>
+<div><h3>Dateien</h3><pre class="cb">with open('f.txt', 'w', encoding='utf-8') as f:
+    f.write('text\n')
+with open('f.txt') as f:      # 'r' default
+    for zeile in f: …          # / f.read() / f.readlines()
+pickle.dump(obj, f)  # 'wb'
+pickle.load(f)       # 'rb'
+os.getcwd() os.listdir() os.path.join()
+os.mkdir() os.replace() shutil.copy()</pre></div>
+<div><h3>Exceptions</h3><pre class="cb">try: …
+except ValueError: …
+except ZeroDivisionError as e: …
+else: …       # kein Fehler
+finally: …    # immer
+raise ValueError('msg')
+class MeinFehler(Exception): pass</pre></div>
+<div class="breit"><h3>OOP</h3><pre class="cb">class Hund(Tier):                  # Vererbung
+    anzahl = 0                     # Klassenvariable
+    def __init__(self, name, rasse):
+        super().__init__(name)     # Oberklasse
+        self.rasse = rasse         # Instanzvariable
+        self.__chip = 123          # Name Mangling → _Hund__chip
+        Hund.anzahl += 1
+    def sprich(self): return 'Wuff'  # überschreibt Tier.sprich (Polymorphismus)
+    @property
+    def chip(self): return self.__chip
+    @chip.setter
+    def chip(self, v): self.__chip = v
+    @classmethod
+    def wie_viele(cls): return cls.anzahl
+    @staticmethod
+    def hilfe(x): return x * 2
+    def __str__(self): return f'Hund {self.name}'      # für Nutzer
+    def __repr__(self): return f'Hund({self.name!r})'  # für Entwickler
+
+from abc import ABC, abstractmethod   # class Tier(ABC): @abstractmethod def sprich(self): pass
+# MRO: class C(A, B) → A zuerst · Aggregation: Teil außen erzeugt · Komposition: Teil innen erzeugt</pre></div>
+<div class="breit"><h3>Standard Library</h3><pre class="cb">lambda x: x * 2      sorted(l, key=lambda w: len(w))     map / filter
+[x**2 for x in l if x % 2 == 0]                          def f(x: int) -&gt; str:
+logging: DEBUG &lt; INFO &lt; WARNING &lt; ERROR &lt; CRITICAL      logger = logging.getLogger(__name__)
+python -m venv .venv · source .venv/bin/activate · pip install paket · poetry new / add / install
+class TestX(unittest.TestCase): setUp · test_… · assertEqual / assertTrue / assertRaises · python -m unittest
+Pylint → PEP 8 (Style + Syntax)   ·   Tests → Semantik</pre></div>
+</div>
+</section>
+
+
+<!-- ============================== TRAINING -->
+<section class="page" id="training">
+  <div class="titelfolie"><div class="tf-nr">Training</div><div class="tf-name">Alle Aufgaben im Klausurformat</div><div class="tf-prof">Filtern nach Typ und Kapitel</div></div>
+  <div class="filter" id="filter"></div>
+  <div id="tlist"></div>
+</section>
+
+<!-- ============================== PROBEKLAUSUR -->
+<section class="page" id="probe">
+  <div class="titelfolie"><div class="tf-nr">Probeklausur</div><div class="tf-name">Zufällig zusammengestellt</div><div class="tf-prof">3 × Multiple Choice · 1 Programmieraufgabe · 1 Fehlersuche · 1 Theoriefrage</div></div>
+  <div class="exambar"><button class="btn pri" id="newExam">Neue Probeklausur</button><button class="btn" id="submitExam">Abgeben &amp; bewerten</button><span class="small" id="examNote">Lösungen und Hinweise sind bis zur Abgabe ausgeblendet.</span><span class="timer" id="timer">00:00</span></div>
+  <div id="examScore"></div>
+  <div id="exam"></div>
+</section>
+</main>
+
+<script type="text/plain" id="harness">import io, json, traceback, contextlib
+
+def _fehlertext(e, datei="<dein Code>"):
+    if isinstance(e, SyntaxError):
+        zeile = f" in Zeile {e.lineno}" if e.lineno else ""
+        return f"{type(e).__name__}{zeile}: {e.msg}"
+    zeile = None
+    for fr in traceback.extract_tb(e.__traceback__):
+        if fr.filename == datei:
+            zeile = fr.lineno
+    wo = f" in Zeile {zeile}" if zeile else ""
+    return f"{type(e).__name__}{wo}: {e}"
+
+def __vetter_run(user_code, test_code, mode, inputs_json="[]"):
+    buf = io.StringIO()
+    queue = [str(v) for v in json.loads(inputs_json)]
+    results = []
+
+    def fake_input(prompt=""):
+        if queue:
+            v = queue.pop(0)
+        elif mode == "run":
+            v = None
+            try:
+                from js import prompt as _p
+                v = _p(str(prompt))
+            except Exception:
+                v = None
+            if v is None:
+                v = ""
+        else:
+            raise EOFError("input() wurde öfter aufgerufen als in diesem Test vorgesehen")
+        buf.write(str(prompt) + str(v) + "\n")
+        return str(v)
+
+    def eingaben(*werte):
+        queue.clear()
+        queue.extend(str(w) for w in werte)
+
+    def check(bedingung, meldung):
+        results.append([bool(bedingung), str(meldung)])
+
+    def ausgabe():
+        return buf.getvalue()
+
+    def ausgabe_leeren():
+        buf.seek(0)
+        buf.truncate(0)
+
+    def wirft(exc, func, *args, **kwargs):
+        try:
+            func(*args, **kwargs)
+        except exc:
+            return True
+        except Exception:
+            return False
+        return False
+
+    ns = {"__name__": "__main__" if mode == "run" else "__test__", "input": fake_input}
+    error = None
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            exec(compile(user_code, "<dein Code>", "exec"), ns)
+        except BaseException as e:
+            error = _fehlertext(e)
+    if mode == "test" and error is None:
+        helpers = dict(eingaben=eingaben, check=check, ausgabe=ausgabe,
+                       ausgabe_leeren=ausgabe_leeren, wirft=wirft, __source__=user_code)
+        for block in test_code.split("#---"):
+            if not block.strip():
+                continue
+            tns = dict(ns)
+            tns.update(helpers)
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                try:
+                    exec(compile(block, "<test>", "exec"), tns)
+                except BaseException as e:
+                    results.append([False, "Test abgebrochen – " + _fehlertext(e, "<dein Code>")])
+    return json.dumps({"out": buf.getvalue(), "error": error, "results": results})
+</script>
+<script>
+const DATA = {"kapitel": ["Einführung", "Grundlagen", "Kontrollfluss", "Funktionen", "Module", "Komplexe Datentypen", "Input & Output", "Ausnahmebehandlung", "Objektorientierte Programmierung", "Standard Library"], "mc": [{"k": 1, "q": "Wodurch unterscheidet sich ein Algorithmus von einem Programm?", "o": ["Ein Algorithmus ist immer in Python geschrieben", "Ein Programm ist die konkrete Umsetzung eines oder mehrerer Algorithmen in einer Programmiersprache", "Ein Algorithmus muss nicht terminieren, ein Programm schon", "Es gibt keinen Unterschied"], "a": 2, "w": "Der Algorithmus ist die abstrakte Lösungsvorschrift (endlich, eindeutig, terminierend). Das Programm ist dessen konkrete Umsetzung in einer Programmiersprache."}, {"k": 1, "q": "Welche Aussage über Python ist richtig?", "o": ["Python ist eine compilierte Sprache wie Java", "Python ist eine interpretierte Sprache", "Python unterstützt keine Objektorientierung", "Python ist eine natürliche Sprache"], "a": 2, "w": "Python-Code wird von einem Interpreter Zeile für Zeile ausgeführt. Python ist eine formale Sprache und unterstützt mehrere Paradigmen, u. a. OOP."}, {"k": 1, "q": "Welche Eigenschaft gehört NICHT zu einem Algorithmus?", "o": ["endlich beschrieben", "eindeutige Reihenfolge der Operationen", "terminierend", "in einer Programmiersprache geschrieben"], "a": 4, "w": "Ein Algorithmus ist abstrakt – er kann auch als Text, Struktogramm oder Flussdiagramm beschrieben werden."}, {"k": 2, "q": "Welcher Variablenname ist gültig?", "o": ["2things", "my-name", "name_2_3", "class"], "a": 3, "w": "Erstes Zeichen Buchstabe oder _, danach Buchstaben, Ziffern, _. Keine Bindestriche, keine reservierten Schlüsselwörter (class)."}, {"k": 2, "q": "Was gibt print(7 // 2, 7 % 2) aus?", "o": ["3.5 1", "3 1", "3 0.5", "4 1"], "a": 2, "w": "// ist die Ganzzahldivision (3), % der Rest (1)."}, {"k": 2, "q": "Was ergibt 2 ** 3 ** 2?", "o": ["64", "512", "36", "Fehler"], "a": 2, "w": "Potenzierung wird von RECHTS nach links ausgewertet: 3**2 = 9, dann 2**9 = 512."}, {"k": 2, "q": "Was bedeutet None?", "o": ["Die Zahl 0", "Ein leerer String", "Die Abwesenheit eines Werts", "Den Wahrheitswert False"], "a": 3, "w": "None ist ein eigener Datentyp und steht für „kein Wert“ (in anderen Sprachen null) – nicht für 0."}, {"k": 2, "q": "a = 10; b = a; a = 15 – worauf zeigt b danach?", "o": ["auf 15", "auf 10", "auf a", "b ist nicht mehr definiert"], "a": 2, "w": "Variablen sind Referenzen. b zeigt auf das Objekt 10. a = 15 lässt a auf ein NEUES Objekt zeigen, b bleibt bei 10."}, {"k": 2, "q": "Was gibt print('ab' * 3) aus?", "o": ["ab3", "ababab", "Fehler", "ab ab ab"], "a": 2, "w": "* wiederholt Strings, + verkettet sie."}, {"k": 2, "q": "Welcher Fehler wird erst sichtbar, wenn man das Ziel des Programms kennt?", "o": ["Syntax-Fehler", "Laufzeit-Fehler", "Semantischer Fehler", "ImportError"], "a": 3, "w": "Semantische Fehler erzeugen keine Fehlermeldung – das Programm tut nur nicht, was es soll (z. B. - statt +)."}, {"k": 3, "q": "Was passiert, wenn in if/elif/else mehrere Bedingungen True sind?", "o": ["Alle passenden Blöcke werden ausgeführt", "Nur der erste passende Block wird ausgeführt", "Nur der letzte passende Block wird ausgeführt", "Es gibt einen Fehler"], "a": 2, "w": "Ausgewertet wird von oben nach unten. Sobald eine Bedingung True ist, wird dieser Block ausgeführt und der Rest übersprungen."}, {"k": 3, "q": "Wann wird der else-Block einer for-Schleife NICHT ausgeführt?", "o": ["Wenn die Schleife normal durchläuft", "Wenn die Schleife mit break verlassen wird", "Wenn continue verwendet wird", "Er wird immer ausgeführt"], "a": 2, "w": "break beendet die Schleife sofort – der else-Block wird dann übersprungen."}, {"k": 3, "q": "Welche Werte liefert range(2, 10, 3)?", "o": ["2, 5, 8", "2, 5, 8, 11", "3, 6, 9", "2, 3, 4, …, 10"], "a": 1, "w": "start=2 (inklusive), stop=10 (exklusive), step=3 → 2, 5, 8."}, {"k": 3, "q": "Wofür steht case _ in einem match-Block?", "o": ["Für den Wert 0", "Für alle restlichen Fälle (wie else)", "Für einen leeren String", "Für None"], "a": 2, "w": "_ fängt alles ab, was vorher nicht gepasst hat. Er muss als letzter case stehen."}, {"k": 3, "q": "Was macht continue in einer Schleife?", "o": ["Beendet die Schleife", "Springt direkt zur nächsten Iteration", "Beendet das Programm", "Wiederholt die aktuelle Iteration"], "a": 2, "w": "Code nach continue wird in dieser Iteration übersprungen, die Schleife läuft weiter."}, {"k": 3, "q": "Womit werden in einem case mehrere Werte kombiniert (ODER)?", "o": ["or", "&", "|", ","], "a": 3, "w": "case 1 | 2 | 3: entspricht einer ODER-Verknüpfung. Eine Zusatzbedingung geht mit case x if …:"}, {"k": 4, "q": "Was gibt eine Funktion ohne return zurück?", "o": ["0", "einen leeren String", "None", "Fehler"], "a": 3, "w": "Python ergänzt implizit return None."}, {"k": 4, "q": "Welche Funktionsdefinition ist gültig?", "o": ["def f(a=1, b):", "def f(a, b=1):", "def f(=1, b):", "def f(a=1, b, c=2):"], "a": 2, "w": "Default-Werte nur bei den LETZTEN Parametern – sonst wüsste Python bei Positions-Argumenten nicht, was wohin gehört."}, {"k": 4, "q": "Welchen Datentyp hat args in def f(*args)?", "o": ["list", "tuple", "dict", "set"], "a": 2, "w": "*args sammelt Positions-Argumente in einem Tupel, **kwargs Keyword-Argumente in einem Dictionary."}, {"k": 4, "q": "Eine Variable wird INNERHALB einer Funktion angelegt. Was gilt?", "o": ["Sie ist überall im Programm sichtbar", "Sie ist lokal und existiert nur in der Funktion", "Sie überschreibt automatisch eine globale Variable gleichen Namens", "Sie ist eine Klassenvariable"], "a": 2, "w": "Variablen und Parameter sind lokal (Namespace). Mit global kann man explizit die globale Variable verwenden – sollte man aber vermeiden."}, {"k": 4, "q": "Wo wird ein Docstring gespeichert?", "o": ["In __doc__", "In __name__", "In __init__", "Gar nicht, er ist nur ein Kommentar"], "a": 1, "w": "Ein Docstring ''' … ''' am Anfang der Funktion landet in funktion.__doc__ und wird von IDEs angezeigt."}, {"k": 5, "q": "Was gilt beim Import eines Moduls?", "o": ["Nur Funktionsdefinitionen werden gelesen", "Python führt den Top-Level-Code des Moduls aus", "Es wird gar nichts ausgeführt", "Nur der Code unter if __name__ == '__main__' läuft"], "a": 2, "w": "Beim Import läuft der Top-Level-Code. Deshalb packt man Testcode in if __name__ == '__main__':"}, {"k": 5, "q": "Welchen Wert hat __name__ in einer Datei, die importiert wird?", "o": ["'__main__'", "den Dateinamen des Moduls (ohne .py)", "None", "'__import__'"], "a": 2, "w": "Direkt ausgeführt: '__main__'. Importiert: der Modulname, z. B. 'mathetools'."}, {"k": 5, "q": "Was ist ein Package?", "o": ["Eine einzelne .py-Datei", "Ein Ordner mit Modulen", "Eine Funktion mit vielen Parametern", "Eine Klasse"], "a": 2, "w": "Modul = .py-Datei, Package = Ordner mit Modulen. __init__.py ist seit Python 3.3 nicht mehr zwingend."}, {"k": 5, "q": "Was steht in sys.argv[0]?", "o": ["Das erste übergebene Argument", "Der Name der ausgeführten Datei (inkl. Pfad)", "Die Python-Version", "Nichts, die Liste ist leer"], "a": 2, "w": "argv ist eine Liste; Element 0 ist immer das Skript selbst, danach folgen die Argumente."}, {"k": 6, "q": "Worin unterscheiden sich Sequenzen von Dictionaries?", "o": ["Slicing ist nur auf Sequenzen möglich", "Nur durch Sequenzen kann iteriert werden", "Nur Dictionaries erlauben das Speichern beliebiger Objekte", "Sie sind identisch"], "a": 1, "w": "Sequenzen (list, tuple, str) haben Positionen → Index & Slicing. Dicts arbeiten über Keys – kein Slicing. Iterieren kann man durch beide."}, {"k": 6, "q": "Wie erstellt man ein Tupel mit genau einem Element?", "o": ["(5)", "(5,)", "tuple(5)", "[5]"], "a": 2, "w": "(5) ist nur eine geklammerte Zahl. Erst das Komma macht ein Tupel daraus."}, {"k": 6, "q": "Welcher Datentyp darf KEIN Dictionary-Key sein?", "o": ["str", "tuple", "list", "int"], "a": 3, "w": "Keys müssen unveränderlich (hashbar) sein. Listen sind veränderlich → TypeError."}, {"k": 6, "q": "Was ist len({1, 2, 2, 3, 3, 3})?", "o": ["6", "3", "1", "Fehler"], "a": 2, "w": "Sets entfernen Duplikate automatisch → {1, 2, 3}."}, {"k": 6, "q": "Was ergibt 'Python'[1:4]?", "o": ["'Pyt'", "'yth'", "'ytho'", "'yt'"], "a": 2, "w": "Start 1 inklusive, Ende 4 exklusive → Indizes 1, 2, 3 → 'yth'."}, {"k": 6, "q": "Welche Aussage über Tupel stimmt?", "o": ["Tupel sind veränderbar", "Tupel sind geordnet und unveränderbar", "Tupel haben keine Indizes", "Tupel entfernen Duplikate"], "a": 2, "w": "Tupel: geordnet, Index-Zugriff, aber unveränderbar → speichereffizienter als Listen."}, {"k": 6, "q": "Wie bekommt man beim Iterieren über ein Dict gleichzeitig Key und Value?", "o": ["d.keys()", "d.values()", "d.items()", "d.get()"], "a": 3, "w": "for k, v in d.items(): liefert Key-Value-Paare."}, {"k": 6, "q": "Was bewirkt {1, 2, 3} & {2, 3, 4}?", "o": ["{1, 2, 3, 4}", "{2, 3}", "{1}", "{1, 4}"], "a": 2, "w": "& = intersection (Schnittmenge), | = union, - = difference."}, {"k": 7, "q": "Welchen Datentyp liefert input() immer?", "o": ["int", "float", "str", "abhängig von der Eingabe"], "a": 3, "w": "Alles aus input() ist ein String – für Zahlen casten: int(input())."}, {"k": 7, "q": "Was passiert beim Öffnen einer bestehenden Datei im Modus 'w'?", "o": ["Der Inhalt wird angehängt", "Die Datei wird zuerst geleert und dann geschrieben", "Die Datei wird nur gelesen", "Es gibt einen Fehler"], "a": 2, "w": "'w' = (über)schreiben, 'a' = anhängen (append), 'r' = lesen (Default)."}, {"k": 7, "q": "Warum verwendet man with open(...) as f:?", "o": ["Weil es schneller liest", "Weil die Datei nach dem Block automatisch geschlossen wird", "Weil man sonst nicht schreiben kann", "Weil sonst das Encoding falsch ist"], "a": 2, "w": "Der Kontextmanager with schließt die Verbindung automatisch – auch wenn ein Fehler auftritt."}, {"k": 7, "q": "In welchem Modus muss eine Datei für pickle.dump geöffnet werden?", "o": ["'w'", "'r'", "'wb'", "'a'"], "a": 3, "w": "pickle schreibt Binärdaten → 'wb' zum Schreiben, 'rb' zum Lesen."}, {"k": 7, "q": "Welche Funktion verbindet Pfadteile betriebssystemunabhängig?", "o": ["os.getcwd()", "os.path.join()", "os.listdir()", "shutil.copy()"], "a": 2, "w": "os.path.join setzt automatisch / bzw. \\ je nach Betriebssystem."}, {"k": 8, "q": "Welche Exception wirft int('abc')?", "o": ["TypeError", "ValueError", "ZeroDivisionError", "NameError"], "a": 2, "w": "Richtiger Typ (str), aber ungültiger Wert → ValueError. 'a' + 3 wäre ein TypeError."}, {"k": 8, "q": "Welche Exception wirft 'a' + 3?", "o": ["TypeError", "ValueError", "SyntaxError", "keine"], "a": 1, "w": "str und int können nicht addiert werden → TypeError."}, {"k": 8, "q": "Womit wirft man selbst eine Exception?", "o": ["throw", "raise", "except", "error"], "a": 2, "w": "raise ValueError('…'). Eigene Exceptions erben von Exception."}, {"k": 8, "q": "Warum sollte man nicht pauschal alle Exceptions abfangen?", "o": ["Weil das langsamer ist", "Weil dann die Rückmeldung fehlt, was eigentlich schiefgelaufen ist", "Weil Python das verbietet", "Weil except nur einmal pro Programm erlaubt ist"], "a": 2, "w": "Exception Handling gezielt dort einsetzen, wo mit Fehlern zu rechnen ist – vor allem an Schnittstellen nach außen (Input/Output)."}, {"k": 9, "q": "Was ist self?", "o": ["Der Name der Klasse", "Eine Referenz auf das Objekt selbst", "Eine Klassenvariable", "Ein Python-Keyword wie class"], "a": 2, "w": "p.say_hi() ruft intern Person.say_hi(p) auf – das Objekt wird als erstes Argument übergeben."}, {"k": 9, "q": "Was gilt für Klassenvariablen?", "o": ["Jedes Objekt hat seine eigene Kopie", "Sie werden über self in __init__ angelegt", "Sie gehören der Klasse und werden von allen Objekten geteilt", "Sie sind immer privat"], "a": 3, "w": "Klassenvariablen werden ohne self in der Klasse definiert (z. B. population = 0) und gelten für alle Instanzen."}, {"k": 9, "q": "class Kind(Eltern1, Eltern2) – beide Eltern haben methode(). Welche wird verwendet?", "o": ["die von Eltern2", "die von Eltern1", "beide nacheinander", "Fehler"], "a": 2, "w": "Method Resolution Order (MRO): von links nach rechts → Eltern1 gewinnt."}, {"k": 9, "q": "Was passiert in Python bei zwei Methoden mit gleichem Namen, aber unterschiedlich vielen Parametern?", "o": ["Python wählt je nach Argumenten (Überladung)", "Die zuletzt definierte überschreibt die erste", "SyntaxError", "Beide existieren parallel"], "a": 2, "w": "Python unterstützt keine Methodenüberladung. Ersatz: Default-Werte oder *args/**kwargs."}, {"k": 9, "q": "Was macht Python aus self.__gehalt in der Klasse Person?", "o": ["Nichts Besonderes", "Name Mangling zu _Person__gehalt", "Einen echten privaten Speicher wie in Java", "Einen SyntaxError"], "a": 2, "w": "__ löst Name Mangling aus. _ ist nur eine Konvention. Echte private Variablen gibt es in Python nicht."}, {"k": 9, "q": "Welche Beziehung liegt vor, wenn das Teil OHNE das Ganze nicht existiert (Buch ↔ Seiten)?", "o": ["Vererbung", "Aggregation", "Komposition", "Polymorphismus"], "a": 3, "w": "Komposition: Teil lebt und stirbt mit dem Ganzen. Aggregation: Teile leben unabhängig (Buch ↔ Bücherregal)."}, {"k": 9, "q": "Wofür ist __str__ gedacht (im Gegensatz zu __repr__)?", "o": ["Für Entwickler/Debugging", "Für eine lesbare Ausgabe für Nutzer bei print()", "Zum Löschen des Objekts", "Zum Erzeugen des Objekts"], "a": 2, "w": "__str__: schöne Ausgabe für Konsumenten (print). __repr__: eindeutige Darstellung für Entwickler (Debugging)."}, {"k": 9, "q": "Was passiert, wenn man eine Klasse mit @abstractmethod (erbt von ABC) instanziieren will?", "o": ["Es klappt ganz normal", "TypeError – abstrakte Klassen können nicht instanziiert werden", "Die abstrakte Methode gibt None zurück", "SyntaxError"], "a": 2, "w": "Erst Unterklassen, die ALLE abstrakten Methoden implementieren, können instanziiert werden."}, {"k": 9, "q": "Welchen ersten Parameter hat eine Methode mit @classmethod?", "o": ["self", "cls", "keinen", "class"], "a": 2, "w": "Instanzmethode: self, Klassenmethode: cls (@classmethod), statische Methode: weder noch (@staticmethod)."}, {"k": 9, "q": "Wie ruft eine Unterklasse den Konstruktor der Oberklasse auf?", "o": ["super.__init__(self, name)", "super().__init__(name)", "Oberklasse()", "self.__init__(name)"], "a": 2, "w": "super().__init__(name) – ohne self, das ergänzt Python."}, {"k": 10, "q": "Welches Logging-Level ist am kritischsten?", "o": ["WARNING", "ERROR", "CRITICAL", "DEBUG"], "a": 3, "w": "Reihenfolge: NOTSET < DEBUG < INFO < WARNING < ERROR < CRITICAL."}, {"k": 10, "q": "Was ergibt [x * 2 for x in range(5) if x % 2 == 0]?", "o": ["[0, 4, 8]", "[0, 2, 4, 6, 8]", "[2, 6]", "[0, 2, 4]"], "a": 1, "w": "x läuft über 0, 2, 4 (gerade), jeweils * 2 → [0, 4, 8]."}, {"k": 10, "q": "Womit beginnen Testmethoden in unittest?", "o": ["check_", "test", "assert", "beliebig"], "a": 2, "w": "Methoden in einer Klasse, die von unittest.TestCase erbt, MÜSSEN mit test beginnen."}, {"k": 10, "q": "Was macht setUp() in einem TestCase?", "o": ["Läuft einmal am Ende", "Läuft vor jeder Testmethode", "Installiert Pakete", "Erstellt eine virtuelle Umgebung"], "a": 2, "w": "setUp() vor jedem Test (z. B. Objekt instanziieren), tearDown() nach jedem Test (aufräumen)."}, {"k": 10, "q": "Wozu dient eine virtuelle Umgebung (venv)?", "o": ["Um Python schneller zu machen", "Um pro Projekt eigene Pakete/Versionen zu isolieren", "Um Code zu linten", "Um Tests auszuführen"], "a": 2, "w": "Verhindert Seiteneffekte durch unterschiedliche Paketversionen in verschiedenen Projekten."}, {"k": 10, "q": "Was prüft ein Linter wie Pylint?", "o": ["Ob das Programm fachlich richtig rechnet", "Syntax und Einhaltung von Style-Guidelines (PEP 8)", "Die Performance", "Ob Unittests existieren"], "a": 2, "w": "Tests prüfen die semantische Korrektheit, Linter Syntax und Stil."}, {"k": 10, "q": "Was ist eine Lambda-Funktion?", "o": ["Eine Funktion ohne Namen (anonym)", "Eine Funktion ohne Parameter", "Eine Klassenmethode", "Eine rekursive Funktion"], "a": 1, "w": "lambda <argumente>: <expression> – das Ergebnis der Expression ist der Rückgabewert. Typisch in sorted(), map(), filter()."}, {"k": 10, "q": "Was bewirken Typannotationen wie def f(x: int) -> str:?", "o": ["Python erzwingt die Typen zur Laufzeit", "Sie sind rein informativ und optional", "Sie machen den Code schneller", "SyntaxError"], "a": 2, "w": "Typannotationen dokumentieren nur. Python prüft sie zur Laufzeit nicht."}], "predict": [{"k": 2, "c": "a = 5\nb = a\na = a + 1\nprint(a, b)", "w": "b zeigt weiter auf das alte Objekt 5.", "out": "6 5\n"}, {"k": 2, "c": "print('a', 'b', 'c', sep='-', end='!')\nprint('x')", "w": "sep steht zwischen den Werten, end ersetzt den Zeilenumbruch.", "out": "a-b-c!x\n"}, {"k": 2, "c": "x = 7\ny = 2\nprint(x / y, x // y, x % y, x ** y)", "w": "/ liefert immer float.", "out": "3.5 3 1 49\n"}, {"k": 2, "c": "name = 'Iheb'\nalter = 21\nprint(f'{name} ist {alter} Jahre alt')\nprint('{1} und {0}'.format('A', 'B'))", "w": "Bei format() mit Index bestimmt die Zahl die Position.", "out": "Iheb ist 21 Jahre alt\nB und A\n"}, {"k": 2, "c": "print(-2 ** 2)\nprint((-2) ** 2)", "w": "** bindet stärker als das Minus.", "out": "-4\n4\n"}, {"k": 3, "c": "for i in range(1, 10):\n    if i % 3 == 0:\n        continue\n    if i == 8:\n        break\n    print(i, end=' ')", "w": "3 und 6 werden übersprungen, bei 8 ist Schluss.", "out": "1 2 4 5 7 "}, {"k": 3, "c": "x = 15\nif x > 10:\n    print('groß')\nelif x > 5:\n    print('mittel')\nelse:\n    print('klein')", "w": "Nur der erste passende Block wird ausgeführt.", "out": "groß\n"}, {"k": 3, "c": "for i in range(3):\n    print(i)\nelse:\n    print('fertig')", "w": "Ohne break wird der else-Block ausgeführt.", "out": "0\n1\n2\nfertig\n"}, {"k": 3, "c": "n = 0\nwhile n < 3:\n    n += 1\nelse:\n    print('Ende', n)", "w": "Die Schleife endet, wenn n == 3 ist.", "out": "Ende 3\n"}, {"k": 3, "c": "wert = 7\nmatch wert:\n    case 1 | 2:\n        print('klein')\n    case x if x > 5:\n        print('groß', x)\n    case _:\n        print('sonst')", "w": "case x if … bindet den Wert an x und prüft zusätzlich die Bedingung.", "out": "groß 7\n"}, {"k": 4, "c": "x = 50\n\ndef f(x):\n    x = 2\n    print('innen', x)\n\nf(x)\nprint('außen', x)", "w": "Das x in der Funktion ist lokal.", "out": "innen 2\naußen 50\n"}, {"k": 4, "c": "def say(text, times=1):\n    print(text * times)\n\nsay('Hi')\nsay('Ho', 3)", "w": "times hat den Default-Wert 1.", "out": "Hi\nHoHoHo\n"}, {"k": 4, "c": "def f():\n    pass\n\nprint(f())", "w": "Ohne return wird None zurückgegeben.", "out": "None\n"}, {"k": 4, "c": "def total(a, *zahlen, **infos):\n    print(a, zahlen, infos)\n\ntotal(1, 2, 3, x=4)", "w": "*zahlen wird ein Tupel, **infos ein Dict.", "out": "1 (2, 3) {'x': 4}\n"}, {"k": 4, "c": "def f(a, b, c):\n    print(a, b, c)\n\nf(1, c=3, b=2)", "w": "Keyword-Argumente werden über den Namen zugeordnet.", "out": "1 2 3\n"}, {"k": 6, "c": "liste = [1, 2, 3]\nkopie = liste\nkopie.append(4)\nprint(liste)", "w": "kopie und liste zeigen auf DASSELBE Objekt. Echte Kopie: liste.copy().", "out": "[1, 2, 3, 4]\n"}, {"k": 6, "c": "s = 'swaroop'\nprint(s[1:3], s[-1], s[::-1])", "w": "[::-1] dreht die Sequenz um.", "out": "wa p pooraws\n"}, {"k": 6, "c": "t = ([1, 2], 3)\nt[0].append(9)\nprint(t)", "w": "Das Tupel bleibt unverändert (gleiche Referenzen), aber die Liste darin ist veränderbar.", "out": "([1, 2, 9], 3)\n"}, {"k": 6, "c": "d = {'a': 1, 'b': 2}\nd['c'] = 3\nd['a'] = 10\nfor k, v in d.items():\n    print(k, v)", "w": "Dicts sind seit Python 3.7 nach Einfügereihenfolge geordnet.", "out": "a 10\nb 2\nc 3\n"}, {"k": 6, "c": "a = {1, 2, 3}\nb = {3, 4}\nprint(a | b, a & b, a - b)", "w": "union, intersection, difference.", "out": "{1, 2, 3, 4} {3} {1, 2}\n"}, {"k": 6, "c": "shoplist = ['apple', 'mango', 'carrot']\nshoplist.remove('mango')\nalt = shoplist.pop(0)\nprint(alt, shoplist, len(shoplist))", "w": "pop(0) entfernt UND gibt das Element zurück.", "out": "apple ['carrot'] 1\n"}, {"k": 6, "c": "print('Hallo Welt'.upper().split())\nprint('-'.join(['a', 'b', 'c']))", "w": "split() trennt an Leerzeichen, join() verbindet.", "out": "['HALLO', 'WELT']\na-b-c\n"}, {"k": 8, "c": "try:\n    x = int('zwei')\n    print('ok')\nexcept ValueError:\n    print('Keine Zahl')\nprint('weiter')", "w": "Nach dem Fehler springt Python direkt in den except-Block, danach geht es normal weiter.", "out": "Keine Zahl\nweiter\n"}, {"k": 8, "c": "def teile(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 'durch 0'\n\nprint(teile(6, 3), teile(1, 0))", "w": "Erster Aufruf: 2.0 (float!), zweiter: except-Zweig.", "out": "2.0 durch 0\n"}, {"k": 9, "c": "class Person:\n    def __init__(self, name):\n        self.name = name\n\np = Person('Anna')\np2 = p\np2.name = 'Berta'\nprint(p.name)", "w": "p und p2 referenzieren dasselbe Objekt.", "out": "Berta\n"}, {"k": 9, "c": "class Robot:\n    population = 0\n    def __init__(self, name):\n        self.name = name\n        Robot.population += 1\n\nr1 = Robot('R2')\nr2 = Robot('C3')\nprint(Robot.population, r1.population)", "w": "Klassenvariable – von allen Objekten geteilt.", "out": "2 2\n"}, {"k": 9, "c": "class Tier:\n    def sprich(self):\n        return '...'\n\nclass Hund(Tier):\n    def sprich(self):\n        return 'Wuff'\n\nclass Katze(Tier):\n    pass\n\nfor t in [Hund(), Katze()]:\n    print(t.sprich())", "w": "Hund überschreibt sprich(), Katze erbt die Version der Oberklasse.", "out": "Wuff\n...\n"}, {"k": 9, "c": "class A:\n    def m(self):\n        return 'A'\n\nclass B:\n    def m(self):\n        return 'B'\n\nclass C(B, A):\n    pass\n\nprint(C().m())", "w": "MRO: links zuerst → B.", "out": "B\n"}, {"k": 9, "c": "class K:\n    def __init__(self, x):\n        self.x = x\n    def __str__(self):\n        return f'K mit {self.x}'\n    def __repr__(self):\n        return f'K({self.x!r})'\n\nk = K('a')\nprint(k)\nprint([k])", "w": "print nutzt __str__, in Listen wird __repr__ verwendet.", "out": "K mit a\n[K('a')]\n"}, {"k": 9, "c": "class Rechner:\n    def add(self, a, b):\n        return a + b\n    def add(self, a, b, c):\n        return a + b + c\n\nr = Rechner()\nprint(r.add(1, 2, 3))", "w": "Keine Überladung: die zweite Definition hat die erste ersetzt. r.add(1, 2) wäre ein TypeError.", "out": "6\n"}, {"k": 10, "c": "woerter = ['Banane', 'Kiwi', 'Apfel']\nprint(sorted(woerter, key=lambda w: len(w)))", "w": "key bestimmt, wonach sortiert wird – hier die Länge jedes Worts.", "out": "['Kiwi', 'Apfel', 'Banane']\n"}, {"k": 10, "c": "quadrate = [x ** 2 for x in range(1, 6) if x != 3]\nprint(quadrate)", "w": "3 wird durch die if-Bedingung ausgelassen.", "out": "[1, 4, 16, 25]\n"}], "aufgaben": [{"id": "p1", "k": 3, "typ": "code", "p": 10, "titel": "Schleifenzähler addieren", "text": "Nehmen Sie mit input() eine Zahl n vom Nutzer entgegen. Führen Sie genau n Schleifendurchläufe aus, wobei der Schleifenzähler von 1 bis n läuft. Addieren Sie in jedem Durchlauf den aktuellen Schleifenzähler zur ursprünglichen Nutzereingabe. Geben Sie das Endergebnis mit print() aus UND geben Sie es mit return zurück.", "hinweis": "input() liefert einen String → int(). range(1, n + 1) zählt 1 … n. In der echten Klausur ist der Start des Zählers oft nicht eindeutig: Dann eine Variante wählen und die Annahme als Kommentar dazuschreiben.", "start": "def programmieraufgabe():\n    ...\n", "loesung": "def programmieraufgabe():\n    zahl = int(input('Zahl: '))\n    ergebnis = zahl\n    for i in range(1, zahl + 1):\n        ergebnis += i\n    print(ergebnis)\n    return ergebnis\n", "tests": "eingaben('3')\nr = programmieraufgabe()\ncheck(r == 9, f'Eingabe 3 → erwartet 9 (3+1+2+3), erhalten {r!r}')\n#---\neingaben('5')\nr = programmieraufgabe()\ncheck(r == 20, f'Eingabe 5 → erwartet 20, erhalten {r!r}')\n#---\neingaben('0')\nr = programmieraufgabe()\ncheck(r == 0, f'Eingabe 0 → erwartet 0, erhalten {r!r}')\n#---\nausgabe_leeren()\neingaben('2')\nprogrammieraufgabe()\ncheck('5' in ausgabe(), 'Das Ergebnis (bei Eingabe 2 → 5) soll auch mit print() ausgegeben werden')"}, {"id": "p2", "k": 3, "typ": "code", "p": 6, "titel": "Gerade, ungerade oder Text", "text": "Lesen Sie mit input() einen Wert ein. Ist es eine ganze Zahl, geben Sie 'gerade Zahl' bzw. 'ungerade Zahl' zurück (return). Ist es keine Zahl, geben Sie den eingegebenen String unverändert zurück. Verwenden Sie eine if-Struktur.", "hinweis": "Prüfen mit try: int(...) except ValueError: … oder mit .lstrip('-').isdigit().", "start": "def programmieraufgabe():\n    ...\n", "loesung": "def programmieraufgabe():\n    eingabe = input('Zahl: ')\n    try:\n        zahl = int(eingabe)\n    except ValueError:\n        return eingabe\n    if zahl % 2 == 0:\n        return 'gerade Zahl'\n    else:\n        return 'ungerade Zahl'\n", "tests": "for e, soll in [('4','gerade Zahl'), ('7','ungerade Zahl'), ('0','gerade Zahl'), ('-3','ungerade Zahl'), ('Hallo','Hallo')]:\n    eingaben(e)\n    r = programmieraufgabe()\n    check(r == soll, f'Eingabe {e!r} → erwartet {soll!r}, erhalten {r!r}')"}, {"id": "p3", "k": 3, "typ": "code", "p": 4, "titel": "Quadratzahlen mit for", "text": "Berechnen Sie mit einer for-Schleife die Quadratzahlen von 1 bis 10 (1*1, 2*2, …, 10*10), speichern Sie sie in einer Liste und geben Sie die Liste zurück.", "hinweis": "Leere Liste anlegen, in der Schleife .append(i * i).", "start": "def programmieraufgabe():\n    ...\n", "loesung": "def programmieraufgabe():\n    quadrate = []\n    for i in range(1, 11):\n        quadrate.append(i * i)\n    return quadrate\n", "tests": "r = programmieraufgabe()\ncheck(r == [1, 4, 9, 16, 25, 36, 49, 64, 81, 100], f'erwartet [1, 4, …, 100], erhalten {r!r}')\n#---\ncheck('for' in __source__, 'Bitte eine for-Schleife verwenden')"}, {"id": "p4", "k": 3, "typ": "code", "p": 6, "titel": "Summieren bis zur 0", "text": "Fragen Sie den Nutzer mit einer while-Schleife so lange nach Zahlen, bis er 0 eingibt. Geben Sie die Summe aller eingegebenen Zahlen zurück.", "hinweis": "while True: … if zahl == 0: break – oder eine Bedingung im while-Kopf.", "start": "def programmieraufgabe():\n    ...\n", "loesung": "def programmieraufgabe():\n    summe = 0\n    while True:\n        zahl = int(input('Zahl (0 = Ende): '))\n        if zahl == 0:\n            break\n        summe += zahl\n    return summe\n", "tests": "eingaben('5', '3', '-2', '0')\nr = programmieraufgabe()\ncheck(r == 6, f'Eingaben 5, 3, -2, 0 → erwartet 6, erhalten {r!r}')\n#---\neingaben('0')\nr = programmieraufgabe()\ncheck(r == 0, f'Nur 0 → erwartet 0, erhalten {r!r}')\n#---\neingaben('10', '0', '99')\nr = programmieraufgabe()\ncheck(r == 10, 'Nach der 0 darf nicht weiter gefragt/gerechnet werden')"}, {"id": "p5", "k": 3, "typ": "code", "p": 8, "titel": "Notenbewertung mit match", "text": "Schreiben Sie bewertung(punkte), die zurückgibt: 90–100 'Sehr gut', 80–89 'Gut', 70–79 'Befriedigend', 60–69 'Ausreichend', unter 60 'Nicht bestanden'. Verwenden Sie match.", "hinweis": "case p if p >= 90: … – die Bedingung hinter case nennt man Guard.", "start": "def bewertung(punkte):\n    ...\n", "loesung": "def bewertung(punkte):\n    match punkte:\n        case p if p >= 90:\n            return 'Sehr gut'\n        case p if p >= 80:\n            return 'Gut'\n        case p if p >= 70:\n            return 'Befriedigend'\n        case p if p >= 60:\n            return 'Ausreichend'\n        case _:\n            return 'Nicht bestanden'\n", "tests": "for p, soll in [(100,'Sehr gut'),(90,'Sehr gut'),(89,'Gut'),(80,'Gut'),(75,'Befriedigend'),(60,'Ausreichend'),(59,'Nicht bestanden'),(0,'Nicht bestanden')]:\n    r = bewertung(p)\n    check(r == soll, f'bewertung({p}) → erwartet {soll!r}, erhalten {r!r}')\n#---\ncheck('match' in __source__, 'Bitte match verwenden')"}, {"id": "p6", "k": 4, "typ": "code", "p": 6, "titel": "Mittelwert mit variabler Anzahl", "text": "Definieren Sie mittelwert(*werte), die beliebig viele Zahlen entgegennimmt und den Durchschnitt zurückgibt. Werden keine Werte übergeben, soll 'Keine Werte angegeben' zurückgegeben werden.", "hinweis": "werte ist ein Tupel. Leeres Tupel ist „falsy“: if not werte: …", "start": "def mittelwert(*werte):\n    ...\n", "loesung": "def mittelwert(*werte):\n    if not werte:\n        return 'Keine Werte angegeben'\n    return sum(werte) / len(werte)\n", "tests": "r = mittelwert(1, 2, 3)\ncheck(r == 2, f'mittelwert(1, 2, 3) → erwartet 2, erhalten {r!r}')\n#---\nr = mittelwert(4)\ncheck(r == 4, f'mittelwert(4) → erwartet 4, erhalten {r!r}')\n#---\nr = mittelwert(1, 2)\ncheck(r == 1.5, f'mittelwert(1, 2) → erwartet 1.5, erhalten {r!r}')\n#---\nr = mittelwert()\ncheck(r == 'Keine Werte angegeben', f'mittelwert() → erwartet \"Keine Werte angegeben\", erhalten {r!r}')"}, {"id": "p7", "k": 4, "typ": "code", "p": 6, "titel": "Begrüßung mit Default und Sprache", "text": "Schreiben Sie begruessung(name='Gast', sprache='de'). Rückgabe: 'Hallo <Name>' für de, 'Hello <Name>' für en, 'Hola <Name>' für alle anderen Sprachen.", "hinweis": "Default-Werte mit = in der Signatur. if/elif/else oder match.", "start": "def begruessung(name='Gast', sprache='de'):\n    ...\n", "loesung": "def begruessung(name='Gast', sprache='de'):\n    if sprache == 'de':\n        return f'Hallo {name}'\n    elif sprache == 'en':\n        return f'Hello {name}'\n    return f'Hola {name}'\n", "tests": "check(begruessung() == 'Hallo Gast', f'begruessung() → erwartet \"Hallo Gast\", erhalten {begruessung()!r}')\n#---\ncheck(begruessung('Iheb') == 'Hallo Iheb', 'begruessung(\"Iheb\") → \"Hallo Iheb\"')\n#---\ncheck(begruessung('Jason', 'en') == 'Hello Jason', 'begruessung(\"Jason\", \"en\") → \"Hello Jason\"')\n#---\ncheck(begruessung(sprache='es') == 'Hola Gast', 'begruessung(sprache=\"es\") → \"Hola Gast\"')"}, {"id": "p8", "k": 6, "typ": "code", "p": 6, "titel": "nested_sum", "text": "Schreiben Sie nested_sum(t), die eine (einfach) verschachtelte Liste von Integern erwartet und alle Elemente summiert. Beispiel: nested_sum([[1, 2], 3, [4, 5, 6]]) → 21", "hinweis": "isinstance(element, list) prüft, ob ein Element eine Liste ist.", "start": "def nested_sum(t):\n    ...\n", "loesung": "def nested_sum(t):\n    summe = 0\n    for element in t:\n        if isinstance(element, list):\n            summe += sum(element)\n        else:\n            summe += element\n    return summe\n", "tests": "r = nested_sum([[1, 2], 3, [4, 5, 6]])\ncheck(r == 21, f'erwartet 21, erhalten {r!r}')\n#---\nr = nested_sum([])\ncheck(r == 0, f'Leere Liste → erwartet 0, erhalten {r!r}')\n#---\nr = nested_sum([1, 2, 3])\ncheck(r == 6, f'[1, 2, 3] → erwartet 6, erhalten {r!r}')"}, {"id": "p9", "k": 6, "typ": "code", "p": 6, "titel": "Palindrom-Prüfung", "text": "Schreiben Sie ist_palindrom(text), die True zurückgibt, wenn der Text vorwärts und rückwärts gleich ist. Groß-/Kleinschreibung, Leerzeichen und Satzzeichen werden ignoriert. 'Rise to vote, sir.' → True", "hinweis": "Nur Buchstaben/Ziffern behalten: ''.join(z for z in text.lower() if z.isalnum()) – dann mit [::-1] vergleichen.", "start": "def ist_palindrom(text):\n    ...\n", "loesung": "def ist_palindrom(text):\n    sauber = ''.join(z for z in text.lower() if z.isalnum())\n    return sauber == sauber[::-1]\n", "tests": "for t, soll in [('Rise to vote, sir.', True), ('Anna', True), ('Hallo', False), ('  Otto ', True), ('Python', False)]:\n    r = ist_palindrom(t)\n    check(r is soll, f'ist_palindrom({t!r}) → erwartet {soll}, erhalten {r!r}')"}, {"id": "p10", "k": 6, "typ": "code", "p": 6, "titel": "Länder und Hauptstädte", "text": "Schreiben Sie hinzufuegen(laender, land, stadt). laender ist ein dict Land → Hauptstadt. Ist das Land schon vorhanden, bleibt das Dict unverändert und die Funktion gibt False zurück. Sonst wird die Zuordnung ergänzt und True zurückgegeben.", "hinweis": "if land in laender: prüft die Keys.", "start": "def hinzufuegen(laender, land, stadt):\n    ...\n", "loesung": "def hinzufuegen(laender, land, stadt):\n    if land in laender:\n        return False\n    laender[land] = stadt\n    return True\n", "tests": "d = {'Deutschland': 'Berlin'}\nr = hinzufuegen(d, 'Tunesien', 'Tunis')\ncheck(r is True and d.get('Tunesien') == 'Tunis', 'Neues Land soll ergänzt werden und True liefern')\n#---\nd = {'Deutschland': 'Berlin'}\nr = hinzufuegen(d, 'Deutschland', 'Bonn')\ncheck(r is False and d['Deutschland'] == 'Berlin', 'Vorhandenes Land darf nicht überschrieben werden, Rückgabe False')"}, {"id": "p11", "k": 6, "typ": "code", "p": 6, "titel": "Wörter zählen mit dict", "text": "Schreiben Sie zaehle_woerter(text), die ein Dict zurückgibt, das jedem Wort (klein geschrieben) seine Häufigkeit zuordnet. 'Der Hund und der Ball' → {'der': 2, 'hund': 1, 'und': 1, 'ball': 1}", "hinweis": "text.lower().split() und d.get(wort, 0) + 1.", "start": "def zaehle_woerter(text):\n    ...\n", "loesung": "def zaehle_woerter(text):\n    zaehler = {}\n    for wort in text.lower().split():\n        zaehler[wort] = zaehler.get(wort, 0) + 1\n    return zaehler\n", "tests": "r = zaehle_woerter('Der Hund und der Ball')\ncheck(r == {'der': 2, 'hund': 1, 'und': 1, 'ball': 1}, f'erhalten {r!r}')\n#---\ncheck(zaehle_woerter('') == {}, 'Leerer Text → leeres Dict')"}, {"id": "p12", "k": 7, "typ": "code", "p": 8, "titel": "Datei schreiben und mit Zeilennummern lesen", "text": "Schreiben Sie speichern_und_lesen(zeilen). zeilen ist eine Liste von Strings. Schreiben Sie jede Zeile in die Datei eingabe.txt (eine pro Zeile, Modus 'w'). Öffnen Sie die Datei danach erneut und geben Sie eine Liste zurück, in der jede Zeile mit Nummer steht: ['1: erste', '2: zweite', …]", "hinweis": "with open(...) as f: f.write(zeile + '\\n'). Beim Lesen .rstrip('\\n') und enumerate(f, start=1).", "start": "def speichern_und_lesen(zeilen):\n    ...\n", "loesung": "def speichern_und_lesen(zeilen):\n    with open('eingabe.txt', 'w', encoding='utf-8') as f:\n        for zeile in zeilen:\n            f.write(zeile + '\\n')\n    ergebnis = []\n    with open('eingabe.txt', 'r', encoding='utf-8') as f:\n        for nr, zeile in enumerate(f, start=1):\n            ergebnis.append(f'{nr}: {zeile.rstrip()}')\n    return ergebnis\n", "tests": "r = speichern_und_lesen(['Hallo', 'Welt'])\ncheck(r == ['1: Hallo', '2: Welt'], f'erwartet [\"1: Hallo\", \"2: Welt\"], erhalten {r!r}')\n#---\nspeichern_und_lesen(['a', 'b', 'c'])\nwith open('eingabe.txt') as f:\n    inhalt = f.read()\ncheck(inhalt.splitlines() == ['a', 'b', 'c'], 'In eingabe.txt soll jede Zeile in einer eigenen Zeile stehen (und alter Inhalt überschrieben sein)')"}, {"id": "p13", "k": 8, "typ": "code", "p": 8, "titel": "Sicher dividieren", "text": "Lesen Sie mit input() zwei Zahlen ein (float) und geben Sie den Quotienten zurück. Bei Division durch 0 soll 'Fehler: Division durch 0' zurückgegeben werden, bei Text statt Zahl 'Fehler: Bitte Zahlen eingeben'. Das Programm darf nicht abstürzen.", "hinweis": "Zwei except-Blöcke: ZeroDivisionError und ValueError.", "start": "def programmieraufgabe():\n    ...\n", "loesung": "def programmieraufgabe():\n    try:\n        a = float(input('Zahl 1: '))\n        b = float(input('Zahl 2: '))\n        return a / b\n    except ZeroDivisionError:\n        return 'Fehler: Division durch 0'\n    except ValueError:\n        return 'Fehler: Bitte Zahlen eingeben'\n", "tests": "eingaben('10', '4')\nr = programmieraufgabe()\ncheck(r == 2.5, f'10 / 4 → erwartet 2.5, erhalten {r!r}')\n#---\neingaben('1', '0')\nr = programmieraufgabe()\ncheck(r == 'Fehler: Division durch 0', f'1 / 0 → erwartet \"Fehler: Division durch 0\", erhalten {r!r}')\n#---\neingaben('abc', '2')\nr = programmieraufgabe()\ncheck(r == 'Fehler: Bitte Zahlen eingeben', f'abc → erwartet \"Fehler: Bitte Zahlen eingeben\", erhalten {r!r}')"}, {"id": "p14", "k": 8, "typ": "code", "p": 6, "titel": "Eigene Exception werfen", "text": "Definieren Sie eine eigene Exception-Klasse ZuKurzError (erbt von Exception). Schreiben Sie pruefe_passwort(pw), die ZuKurzError wirft, wenn pw kürzer als 8 Zeichen ist, und sonst True zurückgibt.", "hinweis": "class ZuKurzError(Exception): pass – werfen mit raise ZuKurzError('…').", "start": "class ZuKurzError(Exception):\n    ...\n\ndef pruefe_passwort(pw):\n    ...\n", "loesung": "class ZuKurzError(Exception):\n    pass\n\ndef pruefe_passwort(pw):\n    if len(pw) < 8:\n        raise ZuKurzError('Passwort muss mindestens 8 Zeichen haben')\n    return True\n", "tests": "check(issubclass(ZuKurzError, Exception), 'ZuKurzError muss von Exception erben')\n#---\ncheck(wirft(ZuKurzError, pruefe_passwort, 'abc'), 'pruefe_passwort(\"abc\") soll ZuKurzError werfen')\n#---\ncheck(pruefe_passwort('geheim123') is True, 'pruefe_passwort(\"geheim123\") soll True liefern')"}, {"id": "p15", "k": 5, "typ": "code", "p": 8, "titel": "Modul mathetools", "text": "Implementieren Sie (wie im Modul mathetools.py): quadrat(x) → Quadrat, fakultaet(n) → Fakultät mit einer Schleife, ist_primzahl(n) → True/False. Testcode gehört in einen if __name__ == '__main__':-Block.", "hinweis": "0! = 1. Primzahl: n ≥ 2 und durch keine Zahl von 2 bis n-1 teilbar.", "start": "def quadrat(x):\n    ...\n\ndef fakultaet(n):\n    ...\n\ndef ist_primzahl(n):\n    ...\n\nif __name__ == '__main__':\n    print(quadrat(4), fakultaet(5), ist_primzahl(7))\n", "loesung": "def quadrat(x):\n    return x * x\n\ndef fakultaet(n):\n    ergebnis = 1\n    for i in range(2, n + 1):\n        ergebnis *= i\n    return ergebnis\n\ndef ist_primzahl(n):\n    if n < 2:\n        return False\n    for i in range(2, n):\n        if n % i == 0:\n            return False\n    return True\n\nif __name__ == '__main__':\n    print(quadrat(4), fakultaet(5), ist_primzahl(7))\n", "tests": "check(quadrat(4) == 16 and quadrat(-3) == 9, 'quadrat(4) → 16, quadrat(-3) → 9')\n#---\ncheck(fakultaet(0) == 1 and fakultaet(1) == 1 and fakultaet(5) == 120, f'fakultaet: 0→1, 1→1, 5→120 (erhalten {fakultaet(0)}, {fakultaet(1)}, {fakultaet(5)})')\n#---\nfor n, soll in [(1, False), (2, True), (9, False), (13, True), (0, False)]:\n    check(ist_primzahl(n) is soll, f'ist_primzahl({n}) → {soll}')\n#---\ncheck('__main__' in __source__, 'Testaufrufe in if __name__ == \"__main__\": packen')"}, {"id": "p16", "k": 9, "typ": "code", "p": 10, "titel": "Konto mit privatem Saldo", "text": "Erstellen Sie eine Klasse Konto(inhaber, saldo=0). Der Saldo ist privat (__saldo) und nur über ein property saldo lesbar (kein Setter!). einzahlen(betrag) erhöht den Saldo, bei betrag <= 0 → ValueError. abheben(betrag) verringert ihn, bei zu wenig Deckung → ValueError.", "hinweis": "@property def saldo(self): return self.__saldo. Ohne @saldo.setter ist k.saldo = 5 ein AttributeError.", "start": "class Konto:\n    ...\n", "loesung": "class Konto:\n    def __init__(self, inhaber, saldo=0):\n        self.inhaber = inhaber\n        self.__saldo = saldo\n\n    @property\n    def saldo(self):\n        return self.__saldo\n\n    def einzahlen(self, betrag):\n        if betrag <= 0:\n            raise ValueError('Betrag muss positiv sein')\n        self.__saldo += betrag\n\n    def abheben(self, betrag):\n        if betrag > self.__saldo:\n            raise ValueError('Nicht genug Deckung')\n        self.__saldo -= betrag\n", "tests": "k = Konto('Iheb', 100)\nk.einzahlen(50)\ncheck(k.saldo == 150, f'100 + 50 → erwartet 150, erhalten {k.saldo!r}')\n#---\nk = Konto('Iheb', 100)\nk.abheben(30)\ncheck(k.saldo == 70, f'100 - 30 → erwartet 70, erhalten {k.saldo!r}')\n#---\nk = Konto('Iheb')\ncheck(k.saldo == 0, 'Default-Saldo soll 0 sein')\n#---\nk = Konto('Iheb', 10)\ncheck(wirft(ValueError, k.abheben, 1000), 'Abheben ohne Deckung → ValueError')\n#---\nk = Konto('Iheb', 10)\ncheck(wirft(ValueError, k.einzahlen, -5), 'Negative Einzahlung → ValueError')\n#---\nk = Konto('Iheb', 10)\ndef setze():\n    k.saldo = 999\ncheck(wirft(AttributeError, setze), 'k.saldo = 999 darf nicht möglich sein (kein Setter)')\n#---\ncheck(hasattr(Konto('X', 1), '_Konto__saldo'), 'Der Saldo soll im privaten Attribut __saldo liegen')"}, {"id": "p17", "k": 9, "typ": "code", "p": 10, "titel": "Vererbung: Fahrzeug, Auto, Fahrrad", "text": "Fahrzeug(marke, baujahr) mit beschreibung() → 'Das Fahrzeug der Marke Fendt ist aus dem Baujahr 2011.' Auto(marke, baujahr, tueren) erbt von Fahrzeug und hängt ' Es ist ein Auto und besitzt 5 Türen.' an. Fahrrad(marke, baujahr, typ) hängt ' Es ist ein Mountainbike.' an. Nutzen Sie super().", "hinweis": "In der Unterklasse: super().__init__(marke, baujahr) und super().beschreibung() + '…'", "start": "class Fahrzeug:\n    ...\n\nclass Auto(Fahrzeug):\n    ...\n\nclass Fahrrad(Fahrzeug):\n    ...\n", "loesung": "class Fahrzeug:\n    def __init__(self, marke, baujahr):\n        self.marke = marke\n        self.baujahr = baujahr\n\n    def beschreibung(self):\n        return f'Das Fahrzeug der Marke {self.marke} ist aus dem Baujahr {self.baujahr}.'\n\nclass Auto(Fahrzeug):\n    def __init__(self, marke, baujahr, tueren):\n        super().__init__(marke, baujahr)\n        self.tueren = tueren\n\n    def beschreibung(self):\n        return super().beschreibung() + f' Es ist ein Auto und besitzt {self.tueren} Türen.'\n\nclass Fahrrad(Fahrzeug):\n    def __init__(self, marke, baujahr, typ):\n        super().__init__(marke, baujahr)\n        self.typ = typ\n\n    def beschreibung(self):\n        return super().beschreibung() + f' Es ist ein {self.typ}.'\n", "tests": "r = Fahrzeug('Fendt', 2011).beschreibung()\ncheck(r == 'Das Fahrzeug der Marke Fendt ist aus dem Baujahr 2011.', f'Fahrzeug: erhalten {r!r}')\n#---\nr = Auto('Porsche', 2020, 5).beschreibung()\ncheck(r == 'Das Fahrzeug der Marke Porsche ist aus dem Baujahr 2020. Es ist ein Auto und besitzt 5 Türen.', f'Auto: erhalten {r!r}')\n#---\nr = Fahrrad('Cube', 2018, 'Mountainbike').beschreibung()\ncheck(r == 'Das Fahrzeug der Marke Cube ist aus dem Baujahr 2018. Es ist ein Mountainbike.', f'Fahrrad: erhalten {r!r}')\n#---\ncheck(issubclass(Auto, Fahrzeug) and issubclass(Fahrrad, Fahrzeug), 'Auto und Fahrrad müssen von Fahrzeug erben')"}, {"id": "p18", "k": 9, "typ": "code", "p": 8, "titel": "Polymorphismus: Fahrzeugpark", "text": "Klasse Fahrzeug mit bewegen() → 'Fahrzeug bewegt sich'. Unterklassen Auto ('Auto fährt auf der Straße'), Boot ('Boot fährt auf dem Wasser'), Flugzeug ('Flugzeug fliegt in der Luft') überschreiben bewegen(). Die Funktion starte_bewegung(fahrzeuge) ruft für jedes Objekt bewegen() auf und gibt die Liste der Rückgabewerte zurück.", "hinweis": "starte_bewegung muss nicht wissen, welche Klasse ein Objekt hat – genau das ist Polymorphismus.", "start": "class Fahrzeug:\n    ...\n\n\ndef starte_bewegung(fahrzeuge):\n    ...\n", "loesung": "class Fahrzeug:\n    def bewegen(self):\n        return 'Fahrzeug bewegt sich'\n\nclass Auto(Fahrzeug):\n    def bewegen(self):\n        return 'Auto fährt auf der Straße'\n\nclass Boot(Fahrzeug):\n    def bewegen(self):\n        return 'Boot fährt auf dem Wasser'\n\nclass Flugzeug(Fahrzeug):\n    def bewegen(self):\n        return 'Flugzeug fliegt in der Luft'\n\ndef starte_bewegung(fahrzeuge):\n    return [f.bewegen() for f in fahrzeuge]\n", "tests": "r = starte_bewegung([Auto(), Boot(), Flugzeug(), Fahrzeug()])\ncheck(r == ['Auto fährt auf der Straße', 'Boot fährt auf dem Wasser', 'Flugzeug fliegt in der Luft', 'Fahrzeug bewegt sich'], f'erhalten {r!r}')\n#---\ncheck(all(issubclass(c, Fahrzeug) for c in (Auto, Boot, Flugzeug)), 'Auto, Boot und Flugzeug müssen von Fahrzeug erben')"}, {"id": "p19", "k": 9, "typ": "code", "p": 8, "titel": "Abstrakte Klasse: magische Wesen", "text": "Abstrakte Klasse MagischesWesen (erbt von ABC) mit abstrakter Methode magie_ausfuehren() und normaler Methode zeige_info(), die den Klassennamen zurückgibt (self.__class__.__name__). Unterklassen: Drache → 'spuckt Feuer', Zauberer → 'zaubert ein grünes Licht', Fee → 'verleiht Flügel'.", "hinweis": "from abc import ABC, abstractmethod", "start": "from abc import ABC, abstractmethod\n\nclass MagischesWesen(ABC):\n    ...\n", "loesung": "from abc import ABC, abstractmethod\n\nclass MagischesWesen(ABC):\n    @abstractmethod\n    def magie_ausfuehren(self):\n        pass\n\n    def zeige_info(self):\n        return self.__class__.__name__\n\nclass Drache(MagischesWesen):\n    def magie_ausfuehren(self):\n        return 'spuckt Feuer'\n\nclass Zauberer(MagischesWesen):\n    def magie_ausfuehren(self):\n        return 'zaubert ein grünes Licht'\n\nclass Fee(MagischesWesen):\n    def magie_ausfuehren(self):\n        return 'verleiht Flügel'\n", "tests": "check(wirft(TypeError, MagischesWesen), 'MagischesWesen darf nicht instanziierbar sein (abstrakte Methode fehlt?)')\n#---\ncheck(Drache().magie_ausfuehren() == 'spuckt Feuer', 'Drache → \"spuckt Feuer\"')\n#---\ncheck(Zauberer().magie_ausfuehren() == 'zaubert ein grünes Licht' and Fee().magie_ausfuehren() == 'verleiht Flügel', 'Zauberer/Fee liefern falschen Text')\n#---\ncheck(Fee().zeige_info() == 'Fee' and Drache().zeige_info() == 'Drache', 'zeige_info() soll den Klassennamen zurückgeben')"}, {"id": "p20", "k": 9, "typ": "code", "p": 10, "titel": "Komposition: Konto mit Transaktionen", "text": "Klasse Transaktion(betrag, verwendungszweck=''). Klasse Konto mit saldo (Start 0) und transaktionen (Liste). einzahlen(betrag) und abheben(betrag, verwendungszweck) erzeugen jeweils INNERHALB von Konto ein neues Transaktion-Objekt (Abhebung mit negativem Betrag) und passen den Saldo an.", "hinweis": "Komposition: Die Transaktion wird im Konto erzeugt und lebt nur dort.", "start": "class Transaktion:\n    ...\n\nclass Konto:\n    ...\n", "loesung": "class Transaktion:\n    def __init__(self, betrag, verwendungszweck=''):\n        self.betrag = betrag\n        self.verwendungszweck = verwendungszweck\n\nclass Konto:\n    def __init__(self):\n        self.saldo = 0\n        self.transaktionen = []\n\n    def einzahlen(self, betrag):\n        self.saldo += betrag\n        self.transaktionen.append(Transaktion(betrag))\n\n    def abheben(self, betrag, verwendungszweck):\n        self.saldo -= betrag\n        self.transaktionen.append(Transaktion(-betrag, verwendungszweck))\n", "tests": "k = Konto()\nk.einzahlen(100)\nk.abheben(30, 'Pizza')\ncheck(k.saldo == 70, f'Saldo nach +100 / -30 → 70, erhalten {k.saldo!r}')\n#---\nk = Konto()\nk.einzahlen(100)\nk.abheben(30, 'Pizza')\ncheck(len(k.transaktionen) == 2 and all(isinstance(t, Transaktion) for t in k.transaktionen), 'transaktionen soll 2 Transaktion-Objekte enthalten')\n#---\nk = Konto()\nk.abheben(30, 'Pizza')\nt = k.transaktionen[0]\ncheck(t.betrag == -30 and t.verwendungszweck == 'Pizza', 'Abhebung: betrag -30, verwendungszweck \"Pizza\"')"}, {"id": "p21", "k": 9, "typ": "code", "p": 8, "titel": "Klassenvariable und Klassenmethode", "text": "Klasse Auto mit Klassenvariable anzahl = 0, die bei jeder Instanziierung um 1 steigt. Instanzvariable modell. Klassenmethode anzahl_autos() gibt die Anzahl zurück. Statische Methode ist_gueltiges_modell(name) gibt True zurück, wenn name nicht leer ist.", "hinweis": "@classmethod mit cls, @staticmethod ohne self/cls. Hochzählen über Auto.anzahl += 1 (nicht self.anzahl!).", "start": "class Auto:\n    ...\n", "loesung": "class Auto:\n    anzahl = 0\n\n    def __init__(self, modell):\n        self.modell = modell\n        Auto.anzahl += 1\n\n    @classmethod\n    def anzahl_autos(cls):\n        return cls.anzahl\n\n    @staticmethod\n    def ist_gueltiges_modell(name):\n        return len(name) > 0\n", "tests": "start = Auto.anzahl\na = Auto('Golf')\nb = Auto('Polo')\ncheck(Auto.anzahl_autos() == start + 2, 'Nach 2 neuen Autos muss anzahl_autos() um 2 gestiegen sein')\n#---\ncheck(Auto('X').anzahl == Auto.anzahl, 'Klassenvariable muss für alle gleich sein (nicht über self hochzählen)')\n#---\ncheck(Auto.ist_gueltiges_modell('Golf') is True and Auto.ist_gueltiges_modell('') is False, 'ist_gueltiges_modell: \"Golf\" → True, \"\" → False')\n#---\ncheck('@classmethod' in __source__ and '@staticmethod' in __source__, 'Bitte @classmethod und @staticmethod verwenden')"}, {"id": "p22", "k": 9, "typ": "code", "p": 8, "titel": "property mit Validierung: Kaffee", "text": "Klasse Kaffee(groesse, milch). groesse ∈ {'klein','mittel','groß'}, milch ∈ {'keine','normal','laktosefrei','Hafermilch'} – beide privat und über property mit Setter, der ungültige Werte mit ValueError ablehnt. preis ist ein property OHNE Setter: klein 2.5, mittel 3.5, groß 4.5.", "hinweis": "Im __init__ self.groesse = groesse schreiben – dann läuft schon beim Erzeugen die Validierung über den Setter.", "start": "class Kaffee:\n    ...\n", "loesung": "class Kaffee:\n    PREISE = {'klein': 2.5, 'mittel': 3.5, 'groß': 4.5}\n    MILCH = ('keine', 'normal', 'laktosefrei', 'Hafermilch')\n\n    def __init__(self, groesse, milch):\n        self.groesse = groesse\n        self.milch = milch\n\n    @property\n    def groesse(self):\n        return self.__groesse\n\n    @groesse.setter\n    def groesse(self, wert):\n        if wert not in Kaffee.PREISE:\n            raise ValueError('Ungültige Größe')\n        self.__groesse = wert\n\n    @property\n    def milch(self):\n        return self.__milch\n\n    @milch.setter\n    def milch(self, wert):\n        if wert not in Kaffee.MILCH:\n            raise ValueError('Ungültige Milch')\n        self.__milch = wert\n\n    @property\n    def preis(self):\n        return Kaffee.PREISE[self.__groesse]\n", "tests": "k = Kaffee('mittel', 'Hafermilch')\ncheck(k.preis == 3.5, f'mittel → 3.5, erhalten {k.preis!r}')\n#---\nk = Kaffee('klein', 'keine')\nk.groesse = 'groß'\ncheck(k.preis == 4.5, 'Nach Änderung auf groß muss der Preis 4.5 sein')\n#---\ncheck(wirft(ValueError, Kaffee, 'riesig', 'keine'), 'Ungültige Größe → ValueError')\n#---\nk = Kaffee('klein', 'keine')\ndef f():\n    k.milch = 'Sahne'\ncheck(wirft(ValueError, f), 'Ungültige Milch → ValueError')\n#---\nk = Kaffee('klein', 'keine')\ndef g():\n    k.preis = 0\ncheck(wirft(AttributeError, g), 'preis darf keinen Setter haben')"}, {"id": "p23", "k": 10, "typ": "code", "p": 6, "titel": "List Comprehension und lambda", "text": "1) gerade_quadrate(zahlen) gibt mit EINER List Comprehension die Quadrate aller geraden Zahlen zurück. 2) nach_laenge(woerter) gibt die Wörter nach Länge sortiert zurück – mit sorted() und einer lambda-Funktion.", "hinweis": "[x ** 2 for x in zahlen if x % 2 == 0] und sorted(woerter, key=lambda w: len(w))", "start": "def gerade_quadrate(zahlen):\n    ...\n\ndef nach_laenge(woerter):\n    ...\n", "loesung": "def gerade_quadrate(zahlen):\n    return [x ** 2 for x in zahlen if x % 2 == 0]\n\ndef nach_laenge(woerter):\n    return sorted(woerter, key=lambda w: len(w))\n", "tests": "check(gerade_quadrate([1, 2, 3, 4]) == [4, 16], f'[1,2,3,4] → [4, 16], erhalten {gerade_quadrate([1, 2, 3, 4])!r}')\n#---\ncheck(nach_laenge(['Banane', 'Kiwi', 'Apfel']) == ['Kiwi', 'Apfel', 'Banane'], 'nach_laenge falsch')\n#---\ncheck('lambda' in __source__ and ' for ' in __source__, 'Bitte List Comprehension und lambda verwenden')"}, {"id": "f1", "k": 9, "typ": "debug", "p": 10, "titel": "Klasse Klausur (aus der Probeklausur)", "text": "Finden Sie die Fehler in folgendem Code und korrigieren Sie sie so, dass er fehlerfrei ausführbar ist. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "class Klausur:\n    def __inIt__(self, fach, datum):\n        self.fach = fach\n        self.datum = datum\n\n      def __str__(self):\n      return f\"Klausur in (self.fach) am {self.datum}\"\n", "loesung": "class Klausur:\n    def __init__(self, fach, datum):\n        self.fach = fach\n        self.datum = datum\n\n    def __str__(self):\n        return f\"Klausur in {self.fach} am {self.datum}\"\n", "fehler": ["__inIt__ → __init__ (Groß-/Kleinschreibung!)", "def __str__ falsch eingerückt (muss auf Höhe von def __init__)", "return muss eine Ebene tiefer eingerückt sein", "(self.fach) → {self.fach} im f-String"], "tests": "k = Klausur('Programmieren', '22.12.2026')\ncheck(str(k) == 'Klausur in Programmieren am 22.12.2026', f'str(k) → erwartet \"Klausur in Programmieren am 22.12.2026\", erhalten {str(k)!r}')"}, {"id": "f2", "k": 4, "typ": "debug", "p": 8, "titel": "Durchschnitt berechnen", "text": "Finden und korrigieren Sie die Fehler. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "def durchschnitt(zahlen)\n    summe = 0\n    for z in zahlen:\n    summe += z\n    retrun summe / len(zahlen)\n", "loesung": "def durchschnitt(zahlen):\n    summe = 0\n    for z in zahlen:\n        summe += z\n    return summe / len(zahlen)\n", "fehler": ["Doppelpunkt nach der Signatur fehlt", "summe += z muss in den Schleifenblock eingerückt werden", "retrun → return"], "tests": "check(durchschnitt([2, 4, 6]) == 4, 'durchschnitt([2, 4, 6]) → 4')\n#---\ncheck(durchschnitt([1, 2]) == 1.5, 'durchschnitt([1, 2]) → 1.5')"}, {"id": "f3", "k": 3, "typ": "debug", "p": 8, "titel": "Altersprüfung", "text": "Finden und korrigieren Sie die Fehler. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "def bewerte(alter):\n    if alter = 18:\n        return \"genau 18\"\n    elif alter > 18\n        return \"volljährig\"\n    else:\n        return \"minderjährig'\n", "loesung": "def bewerte(alter):\n    if alter == 18:\n        return \"genau 18\"\n    elif alter > 18:\n        return \"volljährig\"\n    else:\n        return \"minderjährig\"\n", "fehler": ["= ist Zuweisung, Vergleich ist ==", "Doppelpunkt nach elif fehlt", "String mit \" begonnen, mit ' beendet"], "tests": "check(bewerte(18) == 'genau 18' and bewerte(30) == 'volljährig' and bewerte(5) == 'minderjährig', 'bewerte liefert falsche Ergebnisse')"}, {"id": "f4", "k": 9, "typ": "debug", "p": 10, "titel": "Vererbung Tier → Hund", "text": "Finden und korrigieren Sie die Fehler. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "class Tier:\n    def __init__(self, name):\n        self.name = name\n\nclass Hund(Tier):\n    def __init__(self, name, rasse):\n        super.__init__(self, name)\n        rasse = rasse\n\n    def bellen():\n        return f\"{self.name} bellt.\"\n", "loesung": "class Tier:\n    def __init__(self, name):\n        self.name = name\n\nclass Hund(Tier):\n    def __init__(self, name, rasse):\n        super().__init__(name)\n        self.rasse = rasse\n\n    def bellen(self):\n        return f\"{self.name} bellt.\"\n", "fehler": ["super → super() und ohne self: super().__init__(name)", "rasse = rasse legt nur eine lokale Variable an → self.rasse = rasse", "bellen braucht den Parameter self"], "tests": "h = Hund('Bello', 'Dackel')\ncheck(h.bellen() == 'Bello bellt.', 'h.bellen() → \"Bello bellt.\"')\n#---\nh = Hund('Bello', 'Dackel')\ncheck(getattr(h, 'rasse', None) == 'Dackel', 'h.rasse soll \"Dackel\" sein')"}, {"id": "f5", "k": 6, "typ": "debug", "p": 8, "titel": "Vokale zählen", "text": "Finden und korrigieren Sie die Fehler. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "def zaehle_vokale(text):\n    anzahl = 0\n    for buchstabe in text.lower()\n        if buchstabe in \"aeiou\":\n            anzahl =+ 1\n    return Anzahl\n", "loesung": "def zaehle_vokale(text):\n    anzahl = 0\n    for buchstabe in text.lower():\n        if buchstabe in \"aeiou\":\n            anzahl += 1\n    return anzahl\n", "fehler": ["Doppelpunkt nach for fehlt", "=+ 1 setzt auf +1 statt zu addieren → +=", "Anzahl ≠ anzahl (Groß-/Kleinschreibung)"], "tests": "check(zaehle_vokale('Hallo Welt') == 3, f'zaehle_vokale(\"Hallo Welt\") → 3, erhalten {zaehle_vokale(\"Hallo Welt\")!r}')\n#---\ncheck(zaehle_vokale('xyz') == 0, 'zaehle_vokale(\"xyz\") → 0')"}, {"id": "f6", "k": 8, "typ": "debug", "p": 6, "titel": "Sicher teilen", "text": "Finden und korrigieren Sie die Fehler. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "def sicher_teilen(a, b):\n    try:\n        ergebnis = a / b\n    except ZeroDivision:\n        ergebnis = None\n    return ergebniss\n", "loesung": "def sicher_teilen(a, b):\n    try:\n        ergebnis = a / b\n    except ZeroDivisionError:\n        ergebnis = None\n    return ergebnis\n", "fehler": ["Die Exception heißt ZeroDivisionError", "Tippfehler ergebniss → ergebnis"], "tests": "check(sicher_teilen(6, 3) == 2, 'sicher_teilen(6, 3) → 2.0')\n#---\ncheck(sicher_teilen(1, 0) is None, 'sicher_teilen(1, 0) → None')"}, {"id": "f7", "k": 6, "typ": "debug", "p": 6, "titel": "Wörter zählen", "text": "Finden und korrigieren Sie die Fehler. Fügen Sie keine Zeilen hinzu und löschen Sie keine Zeilen.", "start": "def zaehle(text):\n    zaehler = []\n    for wort in text.split():\n        if wort in zaehler:\n            zaehler[wort] += 1\n        else\n            zaehler[wort] = 1\n    return zaehler\n", "loesung": "def zaehle(text):\n    zaehler = {}\n    for wort in text.split():\n        if wort in zaehler:\n            zaehler[wort] += 1\n        else:\n            zaehler[wort] = 1\n    return zaehler\n", "fehler": ["Für Key-Value-Paare braucht man ein Dict {} statt einer Liste []", "Doppelpunkt nach else fehlt"], "tests": "check(zaehle('a b a') == {'a': 2, 'b': 1}, f'zaehle(\"a b a\") → {{\"a\": 2, \"b\": 1}}')"}, {"id": "f8", "k": 7, "typ": "debug", "p": 6, "titel": "Datei lesen", "text": "Die Funktion soll den Inhalt einer Datei als Liste von Zeilen (ohne \\n) zurückgeben. Korrigieren Sie die Fehler, ohne Zeilen hinzuzufügen oder zu löschen.", "start": "def lies_datei(pfad):\n    with open(pfad, \"w\") as f\n        zeilen = []\n        for zeile in f:\n            zeilen.append(zeile.strip)\n    return zeilen\n", "loesung": "def lies_datei(pfad):\n    with open(pfad, \"r\") as f:\n        zeilen = []\n        for zeile in f:\n            zeilen.append(zeile.strip())\n    return zeilen\n", "fehler": ["Zum Lesen Modus \"r\" – \"w\" würde die Datei leeren", "Doppelpunkt nach with fehlt", "strip ist eine Methode → strip()"], "tests": "with open('test.txt', 'w') as f:\n    f.write('eins\\nzwei\\n')\nr = lies_datei('test.txt')\ncheck(r == ['eins', 'zwei'], f'erwartet [\"eins\", \"zwei\"], erhalten {r!r}')"}, {"id": "f9", "k": 9, "typ": "debug", "p": 8, "titel": "Klassenvariable Zähler", "text": "Jedes neue Objekt soll den Zähler um 1 erhöhen, anzahl() liefert den Stand. Korrigieren Sie die Fehler, ohne Zeilen hinzuzufügen oder zu löschen.", "start": "class Student:\n    zaehler = 0\n\n    def __init__(self, name):\n        self.name = name\n        zaehler += 1\n\n    @classmethod\n    def anzahl(self):\n        return cls.zaehler\n", "loesung": "class Student:\n    zaehler = 0\n\n    def __init__(self, name):\n        self.name = name\n        Student.zaehler += 1\n\n    @classmethod\n    def anzahl(cls):\n        return cls.zaehler\n", "fehler": ["zaehler += 1 sucht eine lokale Variable → Student.zaehler += 1", "Klassenmethode bekommt cls statt self"], "tests": "s = Student.zaehler\nStudent('A'); Student('B')\ncheck(Student.anzahl() == s + 2, 'Nach 2 Studenten muss anzahl() um 2 gestiegen sein')"}, {"id": "t1", "k": 9, "typ": "theorie", "p": 2, "titel": "Abstrakte Klassen", "text": "Beschreiben Sie einen Vorteil von abstrakten Klassen und geben Sie ein Beispiel.", "muster": "Vorteil: Abstrakte Klassen geben eine Schnittstelle/ein Template vor. Sie legen fest, welche Methoden alle Unterklassen implementieren MÜSSEN – vergisst eine Unterklasse das, kann sie nicht instanziiert werden. Die abstrakte Klasse selbst kann man nicht instanziieren, das verhindert sinnlose Objekte.\nBeispiel: Säugetier(ABC) mit @abstractmethod sprich(). Hund und Katze müssen sprich() implementieren (\"Wuff\", \"Miau\"). Ein Objekt Säugetier() ist nicht möglich.", "stichworte": ["Vorgabe/Schnittstelle (Interface)", "Unterklassen müssen Methoden implementieren", "nicht instanziierbar", "konkretes Beispiel mit Ober- und Unterklasse"]}, {"id": "t2", "k": 6, "typ": "theorie", "p": 2, "titel": "Liste vs. Tupel", "text": "Nennen Sie den wesentlichen Unterschied zwischen Liste und Tupel und wann man ein Tupel verwendet.", "muster": "Beide sind geordnete Sequenzen mit Index-Zugriff. Listen sind veränderbar (append, remove …), Tupel sind unveränderbar. Tupel nimmt man, wenn sich die Daten nicht ändern sollen (z. B. Ergebnisse einer Datenbankabfrage). Sie sind speichereffizienter und bei großen Datenmengen performanter, weil kein Reservespeicher für Änderungen nötig ist.", "stichworte": ["veränderbar vs. unveränderbar", "beide geordnet/Index", "Einsatz: Daten, die sich nicht ändern sollen", "speichereffizienter / performanter"]}, {"id": "t3", "k": 1, "typ": "theorie", "p": 2, "titel": "Interpreter vs. Compiler", "text": "Erklären Sie den Unterschied zwischen einer interpretierten und einer compilierten Sprache.", "muster": "Bei einer compilierten Sprache (z. B. Java, C) übersetzt der Compiler den Quellcode VOR der Ausführung komplett in Maschinen-/Bytecode. Dabei werden auch Typfehler geprüft. Bei einer interpretierten Sprache wie Python liest der Interpreter den Code zur Laufzeit und führt ihn Anweisung für Anweisung aus. Fehler fallen deshalb oft erst zur Laufzeit auf.", "stichworte": ["Compiler übersetzt vorher komplett", "Interpreter führt zur Laufzeit aus", "Python = interpretiert", "Fehler erst zur Laufzeit"]}, {"id": "t4", "k": 9, "typ": "theorie", "p": 2, "titel": "Aggregation vs. Komposition", "text": "Erklären Sie den Unterschied zwischen Aggregation und Komposition jeweils mit einem Beispiel.", "muster": "Beides sind „Teil-von“-Beziehungen. Bei der Aggregation leben die Teile unabhängig vom Ganzen: Ein Buch existiert auch ohne Bücherregal. Löscht man das Regal, gibt es die Bücher weiter (in Python: außerhalb erzeugt und hinzugefügt). Bei der Komposition lebt und stirbt das Teil mit dem Ganzen: Wird das Buch verbrannt, verbrennen die Seiten mit (in Python: das Teil wird im Ganzen erzeugt).", "stichworte": ["beides Teil-Ganzes", "Aggregation: unabhängig (Buch/Bücherregal)", "Komposition: stirbt mit (Buch/Seiten)", "Erzeugung außerhalb vs. innerhalb"]}, {"id": "t5", "k": 9, "typ": "theorie", "p": 2, "titel": "Datenkapselung", "text": "Was versteht man unter Datenkapselung und wie wird sie in Python umgesetzt?", "muster": "Datenkapselung bedeutet, Daten und die dazugehörigen Methoden in einer Klasse zu bündeln. Die Daten werden vor ungewolltem Zugriff von außen geschützt, der Zugriff läuft kontrolliert über Methoden. In Python kennzeichnet man private Attribute mit _ (reine Konvention) oder __ (Name Mangling zu _Klasse__attr). Den kontrollierten Zugriff bieten Getter/Setter bzw. @property.", "stichworte": ["Daten + Methoden in Klasse", "Schutz vor Zugriff von außen", "_ / __ (Name Mangling)", "Getter/Setter bzw. property"]}, {"id": "t6", "k": 9, "typ": "theorie", "p": 2, "titel": "Polymorphismus", "text": "Erklären Sie Polymorphismus und wie er in Python umgesetzt wird.", "muster": "Polymorphismus heißt „Vielgestaltigkeit“: Objekte unterschiedlicher Klassen werden über dieselbe Schnittstelle angesprochen und verhalten sich je nach Klasse unterschiedlich. In Python geht das über Methodenüberschreibung: Unterklassen überschreiben eine Methode der Oberklasse (z. B. sprich() bei Hund → 'Wuff', Katze → 'Miau'). Der aufrufende Code muss die konkrete Klasse nicht kennen. Methodenüberladung unterstützt Python nicht.", "stichworte": ["gleiche Schnittstelle, unterschiedliches Verhalten", "Methodenüberschreibung", "aufrufender Code kennt Klasse nicht", "keine Überladung in Python"]}, {"id": "t7", "k": 8, "typ": "theorie", "p": 2, "titel": "Wann Exception Handling?", "text": "Wann ist Exception Handling sinnvoll und warum sollte man nicht alle Exceptions pauschal abfangen?", "muster": "Sinnvoll ist es überall dort, wo mit Fehlern zu rechnen ist – vor allem an Schnittstellen zur Außenwelt: Nutzereingaben (ValueError), Dateien (FileNotFoundError), Netzwerk, Division durch 0. So stürzt das Programm nicht ab. Fängt man pauschal alles ab, fehlt die Rückmeldung, was eigentlich schiefgelaufen ist, und echte Programmierfehler werden versteckt.", "stichworte": ["Schnittstellen nach außen (Input/Output)", "Programm stürzt nicht ab", "gezielt einsetzen", "pauschal → Fehlerursache unklar"]}, {"id": "t8", "k": 2, "typ": "theorie", "p": 2, "titel": "Fehlerarten", "text": "Nennen und erklären Sie die drei Arten von Fehlern.", "muster": "1) Syntax-Fehler: Verstoß gegen die Sprachregeln, wird direkt erkannt und das Programm startet nicht (z. B. fehlender Doppelpunkt). 2) Laufzeit-Fehler: treten erst während der Ausführung auf (z. B. Division durch 0, Netzwerkabbruch) und lassen sich mit Exceptions abfangen. 3) Semantische Fehler: keine Fehlermeldung, das Programm macht aber nicht, was es soll (z. B. subtrahieren statt addieren).", "stichworte": ["Syntax: Sprachregeln, sofort", "Laufzeit: während Ausführung, Exceptions", "Semantisch: keine Meldung, falsches Ergebnis"]}, {"id": "t9", "k": 7, "typ": "theorie", "p": 2, "titel": "Kontextmanager with", "text": "Warum sollte man beim Arbeiten mit Dateien den Kontextmanager with verwenden?", "muster": "Verbindungen zu Dateien müssen nach der Nutzung geschlossen werden. Bleiben sie offen (z. B. zwei offene Verbindungen auf dieselbe Datei), kann es zu unerwünschtem Verhalten kommen. with schließt die Verbindung automatisch, sobald der Block durchlaufen ist – auch im Fehlerfall. Ein vergessenes close() ist damit ausgeschlossen.", "stichworte": ["Datei muss geschlossen werden", "with schließt automatisch", "auch bei Fehlern", "verhindert unerwünschtes Verhalten"]}, {"id": "t10", "k": 10, "typ": "theorie", "p": 2, "titel": "Virtuelle Umgebungen", "text": "Warum nutzt man virtuelle Umgebungen (venv)?", "muster": "Ohne venv installiert pip alle Pakete global. Verschiedene Projekte brauchen aber oft unterschiedliche Versionen desselben Pakets oder sogar andere Python-Interpreter – das führt zu Seiteneffekten. Eine virtuelle Umgebung isoliert pro Projekt Interpreter und Pakete (python -m venv <DIR>, dann aktivieren).", "stichworte": ["Isolation pro Projekt", "unterschiedliche Versionen", "keine Seiteneffekte", "python -m venv / aktivieren"]}, {"id": "t11", "k": 10, "typ": "theorie", "p": 2, "titel": "Unittests vs. Linter", "text": "Grenzen Sie Unittests und Linter voneinander ab.", "muster": "Unittests prüfen die semantische Korrektheit: Tut der Code, was er soll? (unittest.TestCase, Methoden beginnen mit test, assertEqual/assertRaises …). So stellen sie auch nach Änderungen sicher, dass alles noch funktioniert. Linter wie Pylint prüfen dagegen Syntax und Stil nach PEP 8 (Einrückung, Namen, problematischer Code) – ohne den Code fachlich zu testen.", "stichworte": ["Tests: semantische Korrektheit", "Linter: Syntax + Style (PEP 8)", "Regression nach Änderungen", "Beispiel unittest / Pylint"]}, {"id": "t12", "k": 9, "typ": "theorie", "p": 2, "titel": "Instanz- vs. Klassenvariablen", "text": "Erklären Sie den Unterschied zwischen Instanz- und Klassenvariablen mit einem Beispiel.", "muster": "Instanzvariablen gehören einem einzelnen Objekt. Sie werden über self zugewiesen (self.name = name) und nicht zwischen Objekten geteilt. Klassenvariablen gehören der Klasse, werden ohne self in der Klasse definiert und von allen Objekten geteilt. Ändert man sie, sehen alle Objekte die Änderung. Beispiel: Robot.population zählt alle erzeugten Roboter, self.name ist der Name des einzelnen Roboters.", "stichworte": ["Instanz: pro Objekt, über self", "Klasse: geteilt, ohne self", "Beispiel population/name"]}, {"id": "t13", "k": 1, "typ": "theorie", "p": 2, "titel": "Algorithmus vs. Programm", "text": "Grenzen Sie Algorithmus und Programm voneinander ab und nennen Sie Eigenschaften eines Algorithmus.", "muster": "Ein Algorithmus ist eine abstrakte Vorschrift zur Lösung eines Problems. Er ist endlich beschrieben und eindeutig, besteht aus Operationen mit eindeutiger Wirkung in eindeutiger Reihenfolge und terminiert (endet nach endlich vielen Schritten). Ein Programm ist die konkrete Umsetzung eines oder mehrerer Algorithmen in einer Programmiersprache.", "stichworte": ["abstrakt vs. konkret", "endlich, eindeutig", "terminierend", "Programmiersprache"]}, {"id": "t14", "k": 5, "typ": "theorie", "p": 2, "titel": "if __name__ == '__main__'", "text": "Wozu dient das Konstrukt if __name__ == '__main__': ?", "muster": "Beim Import eines Moduls führt Python dessen Top-Level-Code aus. __name__ ist '__main__', wenn die Datei direkt ausgeführt wird, und der Modulname, wenn sie importiert wird. Code im if-Block (z. B. Tests oder der Programmstart) läuft deshalb nur beim direkten Ausführen und nicht beim Import.", "stichworte": ["Import führt Top-Level-Code aus", "__name__ == '__main__' nur bei direkter Ausführung", "sonst Modulname", "Testcode/Start nur direkt"]}]};
+const TYPNAME = {mc:'Multiple Choice', code:'Programmieraufgabe', debug:'Fehlersuche', theorie:'Theorie', pred:'Was gibt das aus?'};
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const h = (tag, attrs={}, ...kids) => { const e = document.createElement(tag); for (const [k,v] of Object.entries(attrs)) { if (k==='class') e.className=v; else if (k==='html') e.innerHTML=v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const c of kids.flat()) if (c!=null) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- storage */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('vetterPy_'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('vetterPy_'+k, JSON.stringify(v)); } catch(e){} }
+};
+const P = Object.assign({kap:{}, tasks:{}, mc:{}, pred:{}, theo:{}, drafts:{}, exams:[]}, store.get('p', {}));
+function save(){ store.set('p', P); refreshProgress(); }
+
+/* ---------------- ids for all items */
+DATA.mc.forEach((m,i) => { m.id = 'mc'+i; m.typ = 'mc'; m.p = 2; });
+DATA.predict.forEach((m,i) => { m.id = 'pr'+i; m.typ = 'pred'; });
+const ALL = [...DATA.mc, ...DATA.predict, ...DATA.aufgaben];
+function isDone(t){ if (t.typ==='mc') return P.mc[t.id]===true; if (t.typ==='pred') return !!P.pred[t.id]; if (t.typ==='theorie') return !!P.theo[t.id]; return !!P.tasks[t.id]; }
+
+/* ---------------- syntax highlight */
+const KW = new Set('False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'.split(' '));
+const BI = new Set('print input int float str list dict set tuple len range type id isinstance issubclass super open sorted sum min max abs map filter enumerate zip round bool help dir repr object Exception ValueError TypeError ZeroDivisionError KeyError IndexError NameError AttributeError FileNotFoundError'.split(' '));
+function hl(src){
+  const re = /(#[^\n]*)|([rRfFbB]{0,2}(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@\w+(?:\.\w+)?)|(\b\d+(?:\.\d+)?j?\b)|([A-Za-z_]\w*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index)); last = re.lastIndex;
+    const [t, c, s, d, n, w] = m;
+    if (c) out += `<span class="tk-c">${esc(c)}</span>`;
+    else if (s) out += `<span class="tk-s">${esc(s)}</span>`;
+    else if (d) out += `<span class="tk-d">${esc(d)}</span>`;
+    else if (n) out += `<span class="tk-n">${esc(n)}</span>`;
+    else if (KW.has(w)) out += `<span class="tk-k">${w}</span>`;
+    else if (w==='self'||w==='cls') out += `<span class="tk-self">${w}</span>`;
+    else if (BI.has(w)) out += `<span class="tk-b">${w}</span>`;
+    else if (src[re.lastIndex]==='(') out += `<span class="tk-f">${w}</span>`;
+    else out += esc(w);
+  }
+  return out + esc(src.slice(last));
+}
+function hlAll(root=document){ $$('pre.cb', root).forEach(p => { if (!p.dataset.hl){ p.innerHTML = hl(p.textContent); p.dataset.hl = 1; } }); }
+
+/* ---------------- Pyodide */
+let pyPromise = null;
+function pyStatus(st, txt){ const s = $('#pySt'); s.className = 'st ' + st; $('#pyTxt').textContent = txt; }
+function loadPy(){
+  if (pyPromise) return pyPromise;
+  pyStatus('loading', 'Python wird geladen (einmalig, ca. 5–15 s) …');
+  pyPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload = async () => {
+      try { const py = await loadPyodide(); py.runPython($('#harness').textContent); pyStatus('ready', 'Python bereit (läuft lokal im Browser)'); resolve(py); }
+      catch(e){ pyStatus('error', 'Python konnte nicht starten'); pyPromise = null; reject(e); }
+    };
+    s.onerror = () => { pyStatus('error', 'Python konnte nicht geladen werden – Internetverbindung?'); pyPromise = null; reject(new Error('Pyodide konnte nicht geladen werden (Internetverbindung prüfen).')); };
+    document.head.append(s);
+  });
+  return pyPromise;
+}
+async function runPy(code, tests, mode){
+  const py = await loadPy();
+  const fn = py.globals.get('__vetter_run');
+  try { return JSON.parse(fn(code, tests || '', mode, '[]')); } finally { fn.destroy(); }
+}
+
+/* ---------------- editor */
+function editor(code, {rows, onChange, onRun} = {}){
+  const gut = h('div', {class:'gut'});
+  const ta = h('textarea', {spellcheck:'false', autocapitalize:'off', autocomplete:'off', autocorrect:'off'});
+  ta.value = code;
+  const wrap = h('div', {class:'ed'}, gut, ta);
+  const sync = () => {
+    const n = ta.value.split('\n').length;
+    gut.textContent = Array.from({length:n}, (_,i) => i+1).join('\n');
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(70, ta.scrollHeight + 4) + 'px';
+  };
+  ta.addEventListener('input', () => { sync(); onChange && onChange(ta.value); });
+  ta.addEventListener('scroll', () => { gut.scrollTop = ta.scrollTop; });
+  ta.addEventListener('keydown', e => {
+    const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onRun && onRun(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      if (e.shiftKey) { const m = v.slice(ls).match(/^ {1,4}/); if (m) { ta.setRangeText('', ls, ls + m[0].length, 'preserve'); ta.selectionStart = ta.selectionEnd = Math.max(ls, s - m[0].length); } }
+      else if (s !== en && v.slice(s, en).includes('\n')) {
+        const block = v.slice(ls, en).replace(/^/gm, '    '); ta.setRangeText(block, ls, en, 'select');
+      } else ta.setRangeText('    ', s, en, 'end');
+      ta.dispatchEvent(new Event('input')); return;
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      const ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s);
+      let ind = line.match(/^ */)[0]; if (/:\s*(#.*)?$/.test(line)) ind += '    ';
+      e.preventDefault(); ta.setRangeText('\n' + ind, s, en, 'end'); ta.dispatchEvent(new Event('input'));
+    }
+  });
+  requestAnimationFrame(sync); setTimeout(sync, 50);
+  return { el: wrap, ta, get: () => ta.value, set: (c) => { ta.value = c; sync(); onChange && onChange(c); }, sync };
+}
+function renderOut(box, r){
+  box.innerHTML = '';
+  if (r.out) box.append(r.out);
+  if (r.error) box.append(h('span', {class:'err'}, (r.out && !r.out.endsWith('\n') ? '\n' : '') + r.error));
+  if (!r.out && !r.error) box.append(h('span', {class:'small'}, '(keine Ausgabe)'));
+}
+function runnable(code){
+  const out = h('pre', {class:'out'});
+  const doRun = async () => {
+    out.innerHTML = ''; out.append('läuft …');
+    try { renderOut(out, await runPy(ed.get(), '', 'run')); } catch(e) { out.innerHTML = ''; out.append(h('span', {class:'err'}, e.message)); }
+  };
+  const ed = editor(code, {onRun: doRun});
+  const orig = code;
+  return h('div', {class:'runnable'}, ed.el,
+    h('div', {class:'edbar'}, h('button', {class:'btn pri sm', onclick: doRun}, '▶ Ausführen'), h('button', {class:'btn sm', onclick: () => { ed.set(orig); out.innerHTML=''; }}, '↺ Zurücksetzen'), h('span', {class:'small'}, 'Strg/⌘ + Enter · input() öffnet ein Eingabefenster')),
+    out);
+}
+
+/* ---------------- task renderers */
+function metaChips(t){
+  return h('div', {class:'meta'},
+    h('span', {class:'chip'}, TYPNAME[t.typ]),
+    t.k ? h('span', {class:'chip'}, 'Kap. ' + t.k + ' · ' + DATA.kapitel[t.k-1]) : null,
+    isDone(t) ? h('span', {class:'chip ok'}, '✓ erledigt') : null);
+}
+function cardTitle(t, nr){
+  const pts = t.p ? ` (${t.p} Punkte)` : '';
+  const name = t.typ==='mc' ? 'Multiple Choice' : t.typ==='pred' ? 'Was gibt das Programm aus?' : t.titel;
+  return h('h4', {}, (nr ? `Aufgabe ${nr}` : '') + (nr ? ' – ' : '') + name + pts);
+}
+function renderMC(t, opt={}){
+  const card = h('div', {class:'task' + (isDone(t) ? ' solved':'')});
+  const ansLine = h('div', {class:'ans'}, 'antwort = """ … """');
+  const why = h('div', {class:'why', style:'display:none'});
+  const ol = h('ul', {class:'opts'});
+  let chosen = null;
+  t.o.forEach((o, i) => {
+    const li = h('li', {}, h('span', {class:'n'}, (i+1) + '.'), h('span', {}, o));
+    li.addEventListener('click', () => {
+      if (ol.classList.contains('done')) return;
+      chosen = i + 1; ansLine.textContent = `antwort = """ ${chosen} """`;
+      $$('li', ol).forEach(x => x.style.borderColor = ''); li.style.borderColor = '#1b1b1b';
+      if (!opt.exam) card.reveal();
+    });
+    ol.append(li);
+  });
+  card.reveal = () => {
+    ol.classList.add('done');
+    const lis = $$('li', ol);
+    lis[t.a-1].classList.add('right');
+    if (chosen && chosen !== t.a) lis[chosen-1].classList.add('wrong');
+    const ok = chosen === t.a;
+    why.style.display = '';
+    why.innerHTML = (chosen ? (ok ? '<b class="ok">Richtig.</b> ' : `<b class="no">Nicht ganz – richtig ist ${t.a}.</b> `) : `<b class="no">Keine Antwort – richtig ist ${t.a}.</b> `) + esc(t.w);
+    if (!opt.exam) { P.mc[t.id] = ok; save(); }
+    return ok ? t.p : 0;
+  };
+  card.append(metaChips(t), cardTitle(t, opt.nr), h('p', {}, t.q), ol, ansLine, why);
+  return card;
+}
+function norm(s){ return s.replace(/\r/g,'').split('\n').map(x => x.replace(/\s+$/,'')).join('\n').trim(); }
+function renderPred(t, opt={}){
+  const card = h('div', {class:'task pred' + (isDone(t) ? ' solved':'')});
+  const pre = h('pre', {class:'cb'}, t.c);
+  const guess = h('textarea', {placeholder:'Deine Vorhersage der Ausgabe …'});
+  const res = h('div', {style:'display:none'});
+  const btn = h('button', {class:'btn pri sm', onclick: () => {
+    const ok = norm(guess.value) === norm(t.out);
+    res.style.display = '';
+    res.innerHTML = '';
+    res.append(h('div', {class:'small', style:'margin-top:8px'}, 'Tatsächliche Ausgabe:'), h('pre', {class:'out'}, t.out || '(keine)'),
+      h('div', {class:'why', html: (guess.value.trim() ? (ok ? '<b class="ok">Exakt richtig.</b> ' : '<b class="no">Vergleiche genau – wo weicht deine Vorhersage ab?</b> ') : '') + esc(t.w)}));
+    P.pred[t.id] = true; save();
+  }}, 'Auflösen');
+  card.append(metaChips(t), cardTitle(t, opt.nr), pre, guess, h('div', {class:'edbar'}, btn), res);
+  hlAll(card);
+  return card;
+}
+function renderCode(t, opt={}){
+  const card = h('div', {class:'task' + (isDone(t) ? ' solved':'')});
+  const out = h('pre', {class:'out'});
+  const res = h('ul', {class:'res'});
+  const extra = h('div');
+  const draftKey = (opt.exam ? 'ex_' : '') + t.id;
+  const startCode = P.drafts[draftKey] ?? t.start;
+  const origLines = t.start.replace(/\n+$/,'').split('\n').length;
+  let lastScore = 0;
+  const run = async () => {
+    out.innerHTML = ''; out.append('läuft …');
+    try { renderOut(out, await runPy(ed.get(), '', 'run')); } catch(e){ out.innerHTML=''; out.append(h('span',{class:'err'}, e.message)); }
+  };
+  const check = async (silent) => {
+    res.innerHTML = ''; res.append(h('li', {class:'sum'}, 'Tests laufen …'));
+    let r;
+    try { r = await runPy(ed.get(), t.tests, 'test'); } catch(e){ res.innerHTML=''; res.append(h('li',{class:'no'}, e.message)); return 0; }
+    res.innerHTML = '';
+    if (t.typ === 'debug') {
+      const n = ed.get().replace(/\n+$/,'').split('\n').length;
+      if (n !== origLines) r.results.unshift([false, `Zeilenanzahl geändert (${n} statt ${origLines}) – in der Klausur darfst du keine Zeilen hinzufügen oder löschen.`]);
+    }
+    if (r.error) res.append(h('li', {class:'no'}, 'Dein Code läuft nicht: ' + r.error));
+    const okN = r.results.filter(x => x[0]).length, all = r.results.length;
+    r.results.forEach(([ok, msg]) => res.append(h('li', {class: ok ? 'ok':'no'}, (ok ? '✓ ' : '✗ ') + msg)));
+    const full = !r.error && all > 0 && okN === all;
+    if (!r.error || all) res.prepend(h('li', {class:'sum ' + (full ? 'ok':'no')}, full ? `Alle ${all} Tests bestanden.` : `${r.error ? 0 : okN} von ${all} Tests bestanden.`));
+    if (r.out && !silent) renderOut(out, {out: r.out});
+    if (full && !opt.exam) { P.tasks[t.id] = true; card.classList.add('solved'); save(); }
+    lastScore = r.error || !all ? 0 : Math.round(t.p * okN / all);
+    return lastScore;
+  };
+  const ed = editor(startCode, {onRun: run, onChange: c => { P.drafts[draftKey] = c; store.set('p', P); }});
+  const showSol = () => {
+    extra.innerHTML = '';
+    if (t.fehler) extra.append(h('div', {class:'why'}, h('b', {}, 'Die Fehler: '), h('ul', {}, t.fehler.map(f => h('li', {}, f)))));
+    const pre = h('pre', {class:'cb'}, t.loesung);
+    extra.append(h('div', {class:'small', style:'margin-top:8px'}, 'Musterlösung:'), pre, h('button', {class:'btn sm', onclick: () => ed.set(t.loesung)}, 'In den Editor übernehmen'));
+    hlAll(extra);
+  };
+  const bar = h('div', {class:'edbar'},
+    h('button', {class:'btn pri sm', onclick: () => check()}, '✓ Prüfen'),
+    h('button', {class:'btn sm', onclick: run}, '▶ Ausführen'),
+    opt.exam ? null : (t.hinweis ? h('button', {class:'btn sm', onclick: () => { extra.innerHTML=''; extra.append(h('div', {class:'hint'}, t.hinweis)); }}, 'Hinweis') : null),
+    opt.exam ? null : h('button', {class:'btn sm co', onclick: showSol}, t.typ==='debug' ? 'Fehler & Lösung' : 'Lösung zeigen'),
+    h('button', {class:'btn sm', onclick: () => { if (confirm('Code auf den Ausgangszustand zurücksetzen?')) { ed.set(t.start); delete P.drafts[draftKey]; store.set('p', P); out.innerHTML=''; res.innerHTML=''; } }}, '↺'));
+  card.reveal = async () => { const s = await check(true); showSol(); return s; };
+  card.append(metaChips(t), cardTitle(t, opt.nr), h('p', {}, t.text),
+    t.typ==='debug' ? h('p', {class:'small'}, `Der Code hat ${origLines} Zeilen – das muss so bleiben.`) : null,
+    ed.el, bar, res, out, extra);
+  return card;
+}
+function renderTheo(t, opt={}){
+  const card = h('div', {class:'task' + (isDone(t) ? ' solved':'')});
+  const draftKey = (opt.exam ? 'ex_' : '') + t.id;
+  const ta = h('textarea', {class:'atext', placeholder:'antwort = """ deine Antwort … """'});
+  ta.value = P.drafts[draftKey] || '';
+  ta.addEventListener('input', () => { P.drafts[draftKey] = ta.value; store.set('p', P); });
+  const box = h('div');
+  let boxes = [];
+  card.reveal = () => {
+    box.innerHTML = '';
+    boxes = t.stichworte.map(s => h('input', {type:'checkbox'}));
+    box.append(h('div', {class:'small', style:'margin-top:10px'}, 'Musterlösung:'), h('div', {class:'muster'}, t.muster),
+      h('div', {class:'kw'}, h('b', {}, 'Selbstcheck – was davon hast du genannt?'), ...t.stichworte.map((s, i) => h('label', {}, boxes[i], ' ' + s))));
+    if (!opt.exam) { P.theo[t.id] = true; save(); }
+    return 0;
+  };
+  card.selfScore = () => { if (!boxes.length) return 0; const n = boxes.filter(b => b.checked).length; return Math.round(t.p * n / boxes.length * 2) / 2; };
+  card.append(metaChips(t), cardTitle(t, opt.nr), h('p', {}, t.text), ta,
+    opt.exam ? null : h('div', {class:'edbar'}, h('button', {class:'btn pri sm', onclick: () => card.reveal()}, 'Musterlösung zeigen')), box);
+  return card;
+}
+function render(t, opt){ return t.typ==='mc' ? renderMC(t, opt) : t.typ==='pred' ? renderPred(t, opt) : t.typ==='theorie' ? renderTheo(t, opt) : renderCode(t, opt); }
+
+/* ---------------- chapters: append checks */
+function buildChapters(){
+  const nav = $('#nav');
+  for (let k = 1; k <= 10; k++) {
+    nav.append(h('a', {href:'#k'+k, 'data-p':'k'+k}, h('span', {class:'nr'}, k), DATA.kapitel[k-1], h('span', {class:'dot', id:'dot'+k})));
+    const sec = $('#k'+k);
+    $$('textarea.run', sec).forEach(ta => ta.replaceWith(runnable(ta.value.replace(/\n$/,''))));
+    const items = ALL.filter(t => t.k === k);
+    const mcs = items.filter(t => t.typ==='mc'), preds = items.filter(t => t.typ==='pred'), tasks = items.filter(t => !['mc','pred'].includes(t.typ));
+    sec.append(h('div', {class:'check-head'}, h('div', {class:'frage-kreis'}, '?'), h('h2', {}, `Verstehen-Check: ${DATA.kapitel[k-1]}`)));
+    const lazy = h('div');
+    sec.append(lazy);
+    sec._fill = () => {
+      if (lazy.childElementCount) return;
+      if (mcs.length) { lazy.append(h('h3', {}, 'Multiple Choice')); mcs.forEach(t => lazy.append(render(t))); }
+      if (preds.length) { lazy.append(h('h3', {}, 'Was gibt das Programm aus?')); preds.forEach(t => lazy.append(render(t))); }
+      if (tasks.length) { lazy.append(h('h3', {}, 'Aufgaben im Klausurformat')); tasks.forEach(t => lazy.append(render(t))); }
+      if (!items.length) lazy.append(h('p', {class:'small'}, 'Zu diesem Kapitel gibt es Fragen im Training.'));
+    };
+    const done = h('button', {class:'btn donebtn ' + (P.kap[k] ? 'pri':''), onclick: () => { P.kap[k] = !P.kap[k]; done.className = 'btn donebtn ' + (P.kap[k] ? 'pri':''); done.textContent = P.kap[k] ? '✓ Kapitel verstanden' : 'Kapitel als verstanden markieren'; save(); }}, P.kap[k] ? '✓ Kapitel verstanden' : 'Kapitel als verstanden markieren');
+    sec.append(done, h('div', {class:'kapnav'},
+      k > 1 ? h('a', {class:'btn', href:'#k'+(k-1)}, '← ' + DATA.kapitel[k-2]) : h('span'),
+      k < 10 ? h('a', {class:'btn pri', href:'#k'+(k+1)}, DATA.kapitel[k] + ' →') : h('a', {class:'btn pri', href:'#probe'}, 'Zur Probeklausur →')));
+  }
+  nav.append(h('div', {class:'grp'}, 'Üben'),
+    h('a', {href:'#klausur', 'data-p':'klausur'}, h('span', {class:'nr'}, '§'), 'Klausurformat & Checkliste'),
+    h('a', {href:'#training', 'data-p':'training'}, h('span', {class:'nr'}, '✎'), 'Training (alle Aufgaben)'),
+    h('a', {href:'#probe', 'data-p':'probe'}, h('span', {class:'nr'}, '⏱'), 'Probeklausur'),
+    h('a', {href:'#spick', 'data-p':'spick'}, h('span', {class:'nr'}, '≡'), 'Spickzettel'));
+  $$('#klausur a[data-filter]').forEach(a => a.addEventListener('click', () => { filt.typ = a.dataset.filter; }));
+}
+
+/* ---------------- training */
+const filt = {typ:'alle', k:0, offen:false};
+function buildFilter(){
+  const f = $('#filter'); f.innerHTML = '';
+  [['alle','Alle'],['mc','Multiple Choice'],['pred','Was gibt das aus?'],['code','Programmieren'],['debug','Fehlersuche'],['theorie','Theorie']].forEach(([v, l]) =>
+    f.append(h('button', {class:'btn sm' + (filt.typ===v ? ' on':''), onclick: () => { filt.typ = v; buildFilter(); renderTraining(); }}, l)));
+  const sel = h('select', {onchange: e => { filt.k = +e.target.value; renderTraining(); }}, h('option', {value:0}, 'Alle Kapitel'), ...DATA.kapitel.map((n,i) => { const o = h('option', {value:i+1}, `${i+1}. ${n}`); if (filt.k===i+1) o.selected = true; return o; }));
+  const cb = h('input', {type:'checkbox', onchange: e => { filt.offen = e.target.checked; renderTraining(); }}); cb.checked = filt.offen;
+  f.append(sel, h('label', {class:'small'}, cb, ' nur offene'));
+}
+function renderTraining(){
+  const list = $('#tlist'); list.innerHTML = '';
+  const items = ALL.filter(t => (filt.typ==='alle' || t.typ===filt.typ) && (!filt.k || t.k===filt.k) && (!filt.offen || !isDone(t)));
+  list.append(h('p', {class:'small'}, `${items.length} Aufgaben`));
+  items.forEach(t => list.append(render(t)));
+}
+
+/* ---------------- exam */
+let examCards = [], timerId = null, t0 = 0;
+function pick(arr, n){ const a = [...arr]; for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+function newExam(){
+  Object.keys(P.drafts).filter(k => k.startsWith('ex_')).forEach(k => delete P.drafts[k]); store.set('p', P);
+  const set = [...pick(DATA.mc, 3), ...pick(DATA.aufgaben.filter(t => t.typ==='code'), 1), ...pick(DATA.aufgaben.filter(t => t.typ==='debug'), 1), ...pick(DATA.aufgaben.filter(t => t.typ==='theorie'), 1)];
+  const ex = $('#exam'); ex.innerHTML = ''; $('#examScore').innerHTML = '';
+  ex.append(h('div', {class:'box', style:'margin-bottom:20px'}, h('b', {}, 'Probeklausur – Programmierung'), h('p', {class:'small', style:'margin:4px 0 0'}, 'Ersetzen Sie in den Zellen für die Antwort ... mit Ihrer Antwort. Bei Multiple Choice ist immer exakt eine Antwort richtig.')));
+  examCards = set.map((t, i) => { const c = render(t, {exam:true, nr:i+1}); c._t = t; ex.append(c); return c; });
+  $('#submitExam').disabled = false;
+  clearInterval(timerId); t0 = Date.now();
+  timerId = setInterval(() => { const s = Math.floor((Date.now()-t0)/1000); $('#timer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }, 1000);
+}
+async function submitExam(){
+  if (!examCards.length) return;
+  $('#submitExam').disabled = true; clearInterval(timerId);
+  $('#examScore').innerHTML = '<div class="score">Wird bewertet … (Python lädt ggf.)</div>';
+  let pts = 0, max = 0;
+  for (const c of examCards) { max += c._t.p; pts += await c.reveal(); }
+  const theo = examCards.find(c => c._t.typ==='theorie');
+  const show = () => {
+    const tp = theo ? theo.selfScore() : 0, total = pts + tp;
+    $('#examScore').innerHTML = '';
+    $('#examScore').append(h('div', {class:'score'}, `Ergebnis: ${total} von ${max} Punkten (${Math.round(100*total/max)} %) · Zeit ${$('#timer').textContent}`),
+      h('p', {class:'small'}, 'MC und Code wurden automatisch bewertet. Die Theoriefrage bewertest du selbst über die Checkboxen bei der Musterlösung – das Ergebnis aktualisiert sich.'));
+    return total;
+  };
+  const total = show();
+  if (theo) $$('input[type=checkbox]', theo).forEach(b => b.addEventListener('change', show));
+  P.exams.push({d: Date.now(), p: total, m: max}); save();
+  window.scrollTo({top: $('#probe').offsetTop, behavior:'smooth'});
+}
+
+/* ---------------- progress */
+function refreshProgress(){
+  const n = ALL.length, d = ALL.filter(isDone).length;
+  const kd = Object.values(P.kap).filter(Boolean).length;
+  const pct = Math.round(100 * (d / n * .7 + kd / 10 * .3));
+  $('#totalBar').style.width = pct + '%';
+  const now = new Date(), exam = new Date(2026, 11, 21, 8, 0);
+  const days = Math.ceil((exam - now) / 864e5);
+  $('#examInfo').textContent = (days > 0 ? `noch ${days} Tag${days===1?'':'e'} · ` : '') + `Fortschritt ${pct} %`;
+  for (let k = 1; k <= 10; k++) { const dot = $('#dot'+k); if (dot) dot.classList.toggle('done', !!P.kap[k]); }
+  const st = $('#stats');
+  if (st) {
+    const mcR = Object.values(P.mc).filter(v => v===true).length;
+    const best = P.exams.length ? Math.max(...P.exams.map(e => Math.round(100*e.p/e.m))) + ' %' : '–';
+    st.innerHTML = '';
+    [[`${kd}/10`, 'Kapitel verstanden'], [`${mcR}/${DATA.mc.length}`, 'MC richtig'], [`${Object.keys(P.tasks).length}/${DATA.aufgaben.filter(t=>t.typ!=='theorie').length}`, 'Code-Aufgaben gelöst'], [best, 'beste Probeklausur']]
+      .forEach(([a, b]) => st.append(h('div', {}, h('b', {}, a), b)));
+  }
+  const g = $('#kgrid');
+  if (g) {
+    g.innerHTML = '';
+    DATA.kapitel.forEach((name, i) => {
+      const k = i+1, its = ALL.filter(t => t.k===k), dn = its.filter(isDone).length;
+      g.append(h('a', {class:'kcard', href:'#k'+k}, h('div', {class:'s'}, `Vorlesung (${k}/10)` + (P.kap[k] ? ' · ✓' : '')), h('div', {class:'t'}, name), h('div', {class:'s'}, `${dn}/${its.length} Übungen erledigt`), h('div', {class:'pb'}, h('i', {style:`width:${its.length ? 100*dn/its.length : 0}%`}))));
+    });
+  }
+}
+
+/* ---------------- routing */
+function route(){
+  const id = (location.hash || '#start').slice(1);
+  const target = document.getElementById(id) && document.getElementById(id).matches('.kap,.page') ? id : 'start';
+  $$('.kap,.page').forEach(s => s.classList.toggle('show', s.id === target));
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.p === target));
+  const sec = document.getElementById(target);
+  if (sec._fill) sec._fill();
+  if (target === 'training') { buildFilter(); renderTraining(); }
+  if (target === 'probe' && !examCards.length) newExam();
+  hlAll(sec);
+  document.body.classList.remove('menu');
+  window.scrollTo(0, 0);
+}
+
+buildChapters();
+$('#newExam').addEventListener('click', () => { if (!examCards.length || confirm('Neue Probeklausur starten? Die aktuelle wird verworfen.')) newExam(); });
+$('#submitExam').addEventListener('click', submitExam);
+window.addEventListener('hashchange', route);
+refreshProgress();
+route();
+</script>
+</body>
+</html>
