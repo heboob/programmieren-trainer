@@ -1580,6 +1580,9 @@ DATA.mc.forEach((m,i) => { m.id = 'mc'+i; m.typ = 'mc'; m.p = 2; });
 DATA.predict.forEach((m,i) => { m.id = 'pr'+i; m.typ = 'pred'; });
 DATA.luecken.forEach((m,i) => { m.id = 'lu'+i; m.typ = 'luecke'; });
 const ALL = [...DATA.mc, ...DATA.predict, ...DATA.luecken, ...DATA.aufgaben];
+const GEWICHT = {mc:2, pred:2, luecke:2, theorie:2, code:10, debug:10};
+const w = t => GEWICHT[t.typ] || 1;
+const wsum = arr => arr.reduce((s, t) => s + w(t), 0);
 function isDone(t){ if (t.typ==='mc') return P.mc[t.id]===true; if (t.typ==='pred') return P.pred[t.id]===true; if (t.typ==='luecke') return P.lu[t.id]===true; if (t.typ==='theorie') return !!P.theo[t.id]; return !!P.tasks[t.id]; }
 
 /* ---------------- syntax highlight */
@@ -1975,9 +1978,9 @@ function buildChapters(){
       ['theorie', '6 · Erklären', 'Theoriefragen – formuliere erst selbst, dann vergleiche mit der Musterlösung.']];
     const scoreBox = h('div', {class:'kscore'});
     sec._score = () => {
-      const graded = items.filter(t => t.typ !== 'theorie'), d = graded.filter(isDone).length, pct = graded.length ? Math.round(100*d/graded.length) : 0;
+      const graded = items.filter(t => t.typ !== 'theorie'), d = wsum(graded.filter(isDone)), tot = wsum(graded), pct = tot ? Math.round(100*d/tot) : 0;
       scoreBox.innerHTML = '';
-      scoreBox.append(h('div', {}, h('b', {}, `${d} von ${graded.length}`), ` Übungen richtig gelöst · ${pct} %`), h('div', {class:'pb'}, h('i', {style:`width:${pct}%`})),
+      scoreBox.append(h('div', {}, h('b', {}, `${d} von ${tot}`), ` Punkten · ${pct} %`), h('div', {class:'small'}, `${graded.filter(isDone).length} von ${graded.length} Übungen gelöst · gewichtet wie in der Klausur: Programmieren/Fehlersuche 10 P, alles andere 2 P`), h('div', {class:'pb'}, h('i', {style:`width:${pct}%`})),
         h('div', {class:'small'}, pct >= 80 ? 'Stark – dieses Kapitel sitzt. Wiederhole die roten Fragen noch einmal.' : 'Ziel: mindestens 80 %. Falsch beantwortete Fragen kannst du direkt nochmal versuchen.'));
     };
     sec.append(h('div', {class:'check-head'}, h('div', {class:'frage-kreis'}, '?'), h('div', {}, h('h2', {}, `Verstehen-Check: ${DATA.kapitel[k-1]}`), scoreBox)));
@@ -2108,7 +2111,7 @@ function buildLexikon(){
 
 /* ---------------- progress */
 function refreshProgress(){
-  const n = ALL.length, d = ALL.filter(isDone).length;
+  const n = wsum(ALL), d = wsum(ALL.filter(isDone));
   const kd = Object.values(P.kap).filter(Boolean).length;
   const pct = Math.round(100 * (d / n * .7 + kd / 10 * .3));
   $('#totalBar').style.width = pct + '%';
@@ -2129,8 +2132,8 @@ function refreshProgress(){
   if (g) {
     g.innerHTML = '';
     DATA.kapitel.forEach((name, i) => {
-      const k = i+1, its = ALL.filter(t => t.k===k), dn = its.filter(isDone).length;
-      g.append(h('a', {class:'kcard', href:'#k'+k}, h('div', {class:'s'}, `Vorlesung (${k}/10)` + (P.kap[k] ? ' · ✓' : '')), h('div', {class:'t'}, name), h('div', {class:'s'}, `${dn}/${its.length} Übungen erledigt`), h('div', {class:'pb'}, h('i', {style:`width:${its.length ? 100*dn/its.length : 0}%`}))));
+      const k = i+1, its = ALL.filter(t => t.k===k), dn = its.filter(isDone).length, wd = wsum(its.filter(isDone)), wt = wsum(its);
+      g.append(h('a', {class:'kcard', href:'#k'+k}, h('div', {class:'s'}, `Vorlesung (${k}/10)` + (P.kap[k] ? ' · ✓' : '')), h('div', {class:'t'}, name), h('div', {class:'s'}, `${dn}/${its.length} Übungen erledigt`), h('div', {class:'pb'}, h('i', {style:`width:${wt ? 100*wd/wt : 0}%`}))));
     });
   }
 }
